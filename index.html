@@ -278,7 +278,7 @@ html,body{margin:0}.app{height:100vh;height:100dvh}input,select,textarea{font-si
 /* thème orange */:root{--forest:#c2570c;--forest-ink:#ffffff;--amber:#b4530a;--amber-soft:#fde8d3;--t-home:#e8730c;--t-cal:#e8730c;--t-exp:#e8730c;--t-plan:#e8730c;--t-elev:#e8730c;--t-contact:#e8730c;--hero:linear-gradient(135deg,#7c2d05 0%,#e8730c 55%,#f7b04a 100%)}@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--forest:#ffa45c;--forest-ink:#1a0e05;--amber:#ffb066;--amber-soft:#3d2512;--t-home:#ff9a45;--t-cal:#ff9a45;--t-exp:#ff9a45;--t-plan:#ff9a45;--t-elev:#ff9a45;--t-contact:#ff9a45;--hero:linear-gradient(135deg,#4f1d04 0%,#b8580a 55%,#d98e24 100%)}}:root[data-theme="dark"]{--forest:#ffa45c;--forest-ink:#1a0e05;--amber:#ffb066;--amber-soft:#3d2512;--t-home:#ff9a45;--t-cal:#ff9a45;--t-exp:#ff9a45;--t-plan:#ff9a45;--t-elev:#ff9a45;--t-contact:#ff9a45;--hero:linear-gradient(135deg,#4f1d04 0%,#b8580a 55%,#d98e24 100%)}.ehero{background:var(--hero)!important;box-shadow:0 12px 28px color-mix(in srgb,var(--t-elev) 30%,transparent)}
 .priv summary{cursor:pointer;list-style:none;display:flex;flex-wrap:wrap;gap:4px;align-items:baseline}.priv summary::-webkit-details-marker{display:none}.priv summary::before{content:"🔒 "}.privtxt{margin-top:10px;font-size:.88rem;line-height:1.5}.privtxt h4{margin:12px 0 4px;font-size:.92rem;color:var(--t-contact)}.privtxt p{margin:0 0 6px}
 .skiptranslate>iframe,iframe.skiptranslate,.goog-te-banner-frame,#goog-gt-tt,.goog-te-balloon-frame,.VIpgJd-ZVi9od-ORHb-OEVmcd,.VIpgJd-ZVi9od-aZ2wEe-wOHMyf,.VIpgJd-ZVi9od-l4eHX-hSRGPd,#gt_el{display:none!important}html,body{top:0!important}.goog-text-highlight{background:none!important;box-shadow:none!important}
-.ctc a{color:var(--k,var(--forest));font-weight:700;text-decoration:underline;word-break:break-word}</style>
+.ctc a{color:var(--k,var(--forest));font-weight:700;text-decoration:underline;word-break:break-word}.breedsel{width:100%;margin-top:6px;font:inherit;font-size:16px;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--surface2,var(--surface));color:inherit}</style>
 </head>
 <body>
 
@@ -318,7 +318,7 @@ const DOW=["lun","mar","mer","jeu","ven","sam","dim"];
 const pd=s=>{const[y,m,d]=s.split("-").map(Number);return new Date(y,m-1,d)};
 const iso=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
 const TODAY=iso(new Date());
-const APP_VERSION="12.05",APP_UPDATED="20/12/2026";
+const APP_VERSION="12.06",APP_UPDATED="20/12/2026";
 const FIVE=["Belgique","France","Pays-Bas","Allemagne","Angleterre"];const STD4=["Belgique","France","Allemagne","Pays-Bas"];
 const isStd=()=>UI.mode==="std";const MYC=()=>isStd()?STD4:FIVE;const myLbl=()=>isStd()?"Mes 4 pays":"Mes 5 pays";
 const NAME={"Pays-Bas":"Hollande"};
@@ -413,6 +413,45 @@ function row(s){
    <div class="mid"><h3>${st?`<span class="star" title="Dans mon planning">★</span> `:""}${nt(esc(s.cl))}</h3><div class="sub">${s.a?`<span class="pin" title="Adresse trouvée">⌖</span> ${nt(esc(s.l||s.v.split(",")[0]))}`:esc(s.v.split(",")[0])} · ${esc(pname(s.p))} · ${esc(s.f)}</div></div>
    <div class="end"><span class="chip ${pc}">${pl}</span><span class="kmv">${kmTxt(s)}</span></div></button>`;
 }
+// ---------- Expos spéciales par race ----------
+const BREEDS=[
+ ["mco","Maine Coon",/maine[\s-]*coon|\bmco\b|\bmccf\b/i],
+ ["poly","Maine Coon polydactyle (TICA)",null],
+ ["rag","Ragdoll",/ragdoll/i],["sco","Scottish Fold / Straight",/scottish|highland\s*fold|\bsf[sl]\b/i],
+ ["bri","British Shorthair / Longhair",/british|britisch|\bbrits\b|\bb[sl]h\b|\bbkh\b/i],
+ ["per","Persan / Exotic",/persan|persian|perser|exoti|\bper\b|\bexo\b|\bacep\b/i],
+ ["nfo","Norvégien",/norv[ée]gien|norwegian|norweg|\bnfo\b|skogkatt|chats? des for[êe]ts/i],
+ ["sib","Sibérien / Neva Masquerade",/sib[ée]ri|sibiri|neva\s*mas|chats? des for[êe]ts/i],
+ ["sbi","Sacré de Birmanie",/sacr[ée] de birmanie|\bbirman\b|heilige birma|\bsbi\b|cfsbi/i],
+ ["ben","Bengal",/bengal/i],["sav","Savannah",/savannah/i],["sph","Sphynx",/sph[iy]nx/i],
+ ["drx","Devon Rex",/devon/i],["crx","Cornish Rex",/cornish/i],["srx","Selkirk Rex",/selkirk/i],
+ ["aby","Abyssin / Somali",/abyssin|somali/i],["cha","Chartreux",/chartreux/i],
+ ["ori","Oriental / Siamois",/oriental|siamo?is|siamese|\bsiam\b/i],["bur","Burmese / Burmilla",/burm[ei]s|burmilla/i],
+ ["sin","Singapura",/singapura/i],["lyk","Lykoi",/lykoi/i],["mun","Munchkin",/munchkin/i],
+ ["ram","Ragamuffin",/ragamuffin/i],["tur","Angora turc / Turc de Van",/angora|turc de van|turkish/i],
+ ["rus","Bleu russe / Nebelung",/bleu russe|russian blue|russisch|nebelung/i],["kor","Korat",/korat/i],
+ ["ton","Tonkinois",/tonkin/i],["bom","Bombay",/bombay/i],["bal","Balinais",/balin/i],["ocy","Ocicat",/ocicat/i],
+ ["mau","Mau égyptien",/egypti|\bmau\b/i],["toy","Toyger",/toyger/i],["lap","LaPerm",/la\s*perm/i],
+ ["cur","American Curl",/american curl|\bcurl\b/i],["bob","Bobtail (japonais, kourilien…)",/bobtail/i],
+ ["man","Manx / Cymric",/manx|cymric/i],["eur","Européen",/europ[ée]en|european short|\beuropeaan/i],
+ ["hhp","Chat de maison (HHP)",/chats? de maison|household|\bhhp\b|huiskat/i]];
+function breedHits(id){const B=BREEDS.find(b=>b[0]===id);if(!B)return[];
+  const live=SHOWS.filter(s=>!s.x&&upcoming(s)&&s.d1);
+  if(!B[2])return live.filter(s=>s.t).map(s=>({s,why:"Expo TICA : les Maine Coon polydactyles sont acceptés en championnat"}));
+  return live.filter(s=>s.r&&B[2].test(s.r)).map(s=>{const parts=s.r.split(/[.;]\s+/);const why=parts.find(p=>B[2].test(p))||s.r;return{s,why:why.length>150?why.slice(0,147)+"…":why}})}
+function breedCard(){const cur=UI.breed||"mco";const counts={};BREEDS.forEach(b=>counts[b[0]]=breedHits(b[0]).length);
+  const opt=b=>`<option value="${b[0]}"${b[0]===cur?" selected":""}>${esc(b[1])}${counts[b[0]]?` (${counts[b[0]]})`:""}</option>`;
+  const withS=BREEDS.filter(b=>counts[b[0]]),without=BREEDS.filter(b=>!counts[b[0]]);
+  let hits=breedHits(cur).sort((a,b)=>a.s.d1.localeCompare(b.s.d1)||((a.s.km??9e9)-(b.s.km??9e9)));
+  const all=!!UI.breedAll,shown=all?hits:hits.slice(0,6),B=BREEDS.find(b=>b[0]===cur)||BREEDS[0];
+  let h=`<section class="card breedc"><div class="sect"><h3>🐈 Expos spéciales par race</h3><span>${hits.length} expo${hits.length>1?"s":""}</span></div>
+   <label class="muted" for="breedSel" style="font-size:.85rem">Choisis une race : les expos qui annoncent une spéciale pour elle s'affichent.</label>
+   <select id="breedSel" class="breedsel"><optgroup label="Spéciales annoncées">${withS.map(opt).join("")}</optgroup>${without.length?`<optgroup label="Pas encore de spéciale annoncée">${without.map(opt).join("")}</optgroup>`:""}</select>`;
+  if(!hits.length)h+=`<p class="muted" style="margin:8px 0 0">Aucune spéciale ${esc(B[1])} annoncée pour l'instant. Les spéciales sont souvent publiées quelques semaines avant l'expo : reviens voir après les prochaines mises à jour. Les expos « toutes races » acceptent aussi ton chat.</p>`;
+  else h+=`<div class="list" style="margin-top:8px">${shown.map(({s,why})=>`<div class="jleft">${esc(why)}</div>`+row(s)).join("")}</div>${hits.length>6?`<button type="button" class="btn" id="breedAll" style="margin-top:8px">${all?"Afficher moins":"Voir les "+hits.length+" expos"}</button>`:""}`;
+  return h+`</section>`}
+function bindBreed(root){const sel=root.querySelector("#breedSel");if(sel)sel.addEventListener("change",()=>{UI.breed=sel.value;UI.breedAll=false;saveUI();render()});
+  const a=root.querySelector("#breedAll");if(a)a.addEventListener("click",()=>{UI.breedAll=!UI.breedAll;saveUI();render()})}
 function bindRows(root){root.querySelectorAll("[data-k]").forEach(b=>b.addEventListener("click",()=>openSheet(b.dataset.k)))}
 
 // ---------- screens ----------
@@ -433,6 +472,7 @@ function home(){
   if(!due.length){const nx=Object.keys(PLAN).filter(k=>byKey[k]&&PLAN[k].status==="interesse").map(k=>byKey[k]).filter(s=>s.d1&&!s.x&&upcoming(s)).sort((a,b)=>a.d1.localeCompare(b.d1)).slice(0,3);if(nx.length)h+=`<section class="remind"><div class="sect"><h3>🔔 Prochains rappels</h3><span>${nx.length} expo${nx.length>1?"s":""}</span></div><p class="muted" style="margin:0 0 8px;font-size:.88rem">Aucune de tes expos « Intéressé » n'a lieu dans moins de ${RAPPEL_J} jours. Le rappel s'affichera ici à ces dates :</p><div class="list">${nx.map(s=>`<div class="jleft">Rappel le ${rappelDate(s).toLocaleDateString("fr-BE",{day:"numeric",month:"long",year:"numeric"})}</div>`+row(s)).join("")}</div></section>`}
   if(due.length)h+=`<section class="remind"><div class="sect"><h3>🔔 Rappel : expos dans moins de ${RAPPEL_J} jours</h3><span>${due.length} expo${due.length>1?"s":""}</span></div><p class="muted" style="margin:0 0 8px;font-size:.88rem">Tu as marqué ces expos « Intéressé » et elles ont lieu dans moins de ${RAPPEL_J} jours : pense à t'inscrire avant la clôture des inscriptions. Le rappel disparaît quand tu passes l'expo en « Inscrit ».</p><div class="list">${due.map(s=>{const j=Math.round((pd(s.d1)-pd(TODAY))/864e5);return `<div class="jleft">${j<=0?"Aujourd'hui":j===1?"Demain":"Dans "+j+" jours"}</div>`+row(s)}).join("")}</div></section>`;
   h+=`<div class="stats">${std?`<div class="stat"><b>${live.length}</b><span>expos dans tes 4 pays</span></div><div class="stat"><b>${near.filter(s=>s.km<=200).length}</b><span>à moins de 200 km</span></div>`:`<div class="stat"><b>${live.length}</b><span>expos TICA dans le monde</span></div><div class="stat"><b>${eu}</b><span>en Europe</span></div>`}<div class="stat"><b>${near.filter(s=>s.km<=500).length}</b><span>à moins de 500 km</span></div><div class="stat"><b>${myN}</b><span>dans ton planning</span></div></div>`;
+  h+=breedCard();
   h+=`<section><div class="sect"><h3>Les plus proches de ${DEP.home?"chez toi":esc(DEP.n)}</h3><span>${std?"Toutes fédérations":"TICA · Poly OK"}</span></div><div class="hscroll">${nearest.map(s=>`<button type="button" class="mini ${kc(s.p)}" data-k="${s.k}"><div class="km">${s.km}<small>km</small></div><h3>${nt(esc(s.v.split(",")[0]))}</h3><p>${dlong(s)}</p><p>${cc(s.p)} ${nt(esc(s.cl))}</p></button>`).join("")}</div></section>`;
   h+=`<section class="card"><div class="sect"><h3>Classement de tes ${std?4:5} pays</h3><span>${std?"toutes fédérations":"expos TICA maintenues"}</span></div>${stats.map((s,i)=>`<div class="rk ${kc(s.p)}"><div class="n">${i+1}</div><div><b>${cc(s.p)} ${pname(s.p)}</b><div class="bar"><i style="width:${s.n/mx*100}%"></i></div></div><div class="v">${s.n} expo${s.n>1?"s":""}<br>dès ${s.km<9999?s.km:"—"} km</div></div>`).join("")}</section>`;
   h+=`<p class="foot">Données : calendriers officiels TICA, FIFe, WCF et GCCF, LOOF, sites des clubs, Facebook et agenda Feline World, mis à jour le ${APP_UPDATED}. Distances estimées depuis ${DEP.home?"chez toi":esc(DEP.n)} (vol d'oiseau × 1,25 pour la route en Europe, vol d'oiseau ailleurs). Touche le lieu de départ en haut pour le changer. Vérifie toujours la fiche officielle avant de t'inscrire.</p>`;
@@ -534,7 +574,7 @@ function render(){
   if(view==="plan")sc.insertAdjacentHTML("beforeend",`<p class="appver">Catxpo · version ${APP_VERSION} · mise à jour du ${APP_UPDATED}</p>`);
   bindLic(sc);
   bindRows(sc);sc.querySelectorAll(".hero").forEach(b=>b.addEventListener("click",()=>openSheet(b.dataset.k)));
-  sc.querySelectorAll("[data-mode]").forEach(b=>b.addEventListener("click",()=>{if(UI.mode===b.dataset.mode)return;UI.mode=b.dataset.mode;UI.fed=UI.mode==="std"?"all":"tica";saveUI();render()}));bindAcc(sc);if(view==="explore")bindExplore();if(view==="cal")bindCal();if(view==="elev")bindElev();if(view==="contact")bindContact();updSync();updBadge();
+  sc.querySelectorAll("[data-mode]").forEach(b=>b.addEventListener("click",()=>{if(UI.mode===b.dataset.mode)return;UI.mode=b.dataset.mode;UI.fed=UI.mode==="std"?"all":"tica";saveUI();render()}));bindAcc(sc);if(view==="home")bindBreed(sc);if(view==="explore")bindExplore();if(view==="cal")bindCal();if(view==="elev")bindElev();if(view==="contact")bindContact();updSync();updBadge();
 }
 
 
