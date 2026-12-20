@@ -318,7 +318,7 @@ const DOW=["lun","mar","mer","jeu","ven","sam","dim"];
 const pd=s=>{const[y,m,d]=s.split("-").map(Number);return new Date(y,m-1,d)};
 const iso=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
 const TODAY=iso(new Date());
-const APP_VERSION="12.02",APP_UPDATED="13/12/2026";
+const APP_VERSION="12.03",APP_UPDATED="20/12/2026";
 const FIVE=["Belgique","France","Pays-Bas","Allemagne","Angleterre"];const STD4=["Belgique","France","Allemagne","Pays-Bas"];
 const isStd=()=>UI.mode==="std";const MYC=()=>isStd()?STD4:FIVE;const myLbl=()=>isStd()?"Mes 4 pays":"Mes 5 pays";
 const NAME={"Pays-Bas":"Hollande"};
@@ -556,7 +556,7 @@ function contact(){
   <p class="muted" style="margin:10px 0 0;font-size:.82rem">${CONTACT_EMAIL?`« Envoyer » ouvre ta boîte mail avec le message prêt. Tu peux aussi écrire directement à <b class="sel notranslate" translate="no">${esc(CONTACT_EMAIL)}</b>.`:`L'adresse de contact n'est pas encore configurée : utilise « Copier le message » pour l'envoyer par un autre moyen.`}</p></section>
   ${CONTACT_FB?`<a class="btn" href="${esc(CONTACT_FB)}" target="_blank" rel="noopener">Notre page Facebook</a>`:""}
   ${langCard()}
-  <details class="card priv" id="privacy"><summary><b>Charte de confidentialité</b><span class="muted"> · mise à jour le 15/11/2026</span></summary><div class="privtxt">
+  <details class="card priv" id="privacy"><summary><b>Charte de confidentialité</b><span class="muted"> · mise à jour le 20/12/2026</span></summary><div class="privtxt">
 <p>Catxpo t'aide à suivre les expositions félines. Cette charte explique quelles données l'application utilise, où elles vont et quels sont tes droits. En résumé : pas de publicité, pas de pistage, aucune revente de données.</p>
 <h4>1. Qui est responsable</h4><p>Catxpo est édité par un particulier, éleveur de Maine Coon en Belgique. Pour toute question sur tes données : <b class="sel">${esc(CONTACT_EMAIL||"via l'onglet Contact")}</b>.</p>
 <h4>2. Ce qui reste sur ton téléphone</h4><p>Ton planning (statuts, cases cochées, notes), ton élevage (noms, dates de naissance, robes, numéros de puce, statuts), les photos des cartes d'identité et ton adresse de départ sont enregistrés dans le stockage de ton navigateur, sur ton appareil. Ils n'en sortent que dans les cas décrits ci-dessous.</p>
@@ -564,7 +564,7 @@ function contact(){
 <h4>4. Achat d'un abonnement</h4><p>Pour gérer ton abonnement, l'éditeur conserve ton nom, le code qui t'est attribué, sa date de fin et une note de paiement. Les paiements se font hors de l'application.</p>
 <h4>5. Copie de secours sur Google Drive</h4><p>Le bouton « Copie de secours » enregistre un fichier sur <b>ton propre</b> Google Drive, après ton accord dans une fenêtre Google. Catxpo n'a accès qu'aux fichiers qu'il crée lui-même ; l'éditeur n'a aucun accès à ton Drive.</p>
 <h4>6. Nous contacter</h4><p>Le formulaire de contact ouvre ta propre boîte mail. Ton adresse et ton message servent uniquement à te répondre.</p>
-<h4>7. Services utilisés</h4><p>L'application est hébergée par GitHub Pages (GitHub, Inc.), le serveur d'abonnement par Cloudflare, Inc., et la police d'écriture vient de Google Fonts. Si ton téléphone n'est pas réglé en français, les textes affichés sont traduits automatiquement par Google Traduction : ils sont alors envoyés à Google pour être traduits. Les itinéraires s'ouvrent dans Google Maps et les fiches officielles sur les sites des fédérations, seulement quand tu les touches. Comme pour tout site, ces services peuvent voir ton adresse IP.</p>
+<h4>7. Services utilisés</h4><p>L'application est hébergée par GitHub Pages (GitHub, Inc.), le serveur d'abonnement par Cloudflare, Inc., et la police d'écriture vient de Google Fonts. Si ton téléphone n'est pas réglé en français, les textes affichés sont traduits automatiquement par Google Traduction : ils sont alors envoyés à Google pour être traduits. Quand tu cherches un village, un code postal ou ton adresse, ce que tu tapes est envoyé au service de recherche Photon (Komoot, Allemagne), basé sur les cartes OpenStreetMap. Les itinéraires s'ouvrent dans Google Maps et les fiches officielles sur les sites des fédérations, seulement quand tu les touches. Comme pour tout site, ces services peuvent voir ton adresse IP.</p>
 <h4>8. Durée de conservation</h4><p>Sur ton téléphone : jusqu'à ce que tu les effaces ou désinstalles l'application. Sur le serveur : tant que ton code est actif ; elles sont supprimées sur simple demande, et au plus tard un an après la fin de ton abonnement. Les données du comptage des installations s'effacent toutes seules après 13 mois sans ouverture de l'application.</p>
 <h4>9. Tes droits</h4><p>Tu peux demander l'accès à tes données, leur correction, leur suppression ou leur copie (la « Copie de secours » te donne déjà un fichier complet). Écris à l'adresse ci-dessus. Si tu estimes que tes droits ne sont pas respectés, tu peux t'adresser à l'Autorité de protection des données (Belgique) : www.autoriteprotectiondonnees.be.</p>
 </div></details>
@@ -734,10 +734,31 @@ let CITY=null,cityLoading=null;
 const norm=s=>s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[-'’]/g," ");
 function loadCities(){if(cityLoading)return cityLoading;cityLoading=fetch("cities.txt").then(r=>{if(!r.ok)throw 0;return r.text()}).then(tx=>{const L=tx.split("\n");CITY=L.map(l=>{const[n,cc,la,lo,pop]=l.split("|");return{n,cc,la:+la,lo:+lo,pop:+pop,k:norm(n)}});return CITY}).catch(()=>{cityLoading=null;throw 0});return cityLoading}
 function searchCities(q){const k=norm(q.trim());if(k.length<2||!CITY)return[];const out=[],sub=[];for(const c of CITY){if(c.k.startsWith(k)){out.push(c);if(out.length>=25)break}else if(sub.length<25&&(" "+c.k).includes(" "+k))sub.push(c)}return out.concat(sub).slice(0,25)}
+// ---------- Villages, hameaux et codes postaux (OpenStreetMap via Photon) ----------
+const GEO_KINDS={city:"Ville",town:"Ville",village:"Village",hamlet:"Hameau",suburb:"Quartier",neighbourhood:"Quartier",quarter:"Quartier",locality:"Lieu-dit",isolated_dwelling:"Lieu-dit",municipality:"Commune",borough:"Quartier",postcode:"Code postal"};
+const GEO_CACHE=new Map();let GEO_SEQ=0;
+async function photonSearch(q,place){const key=(place?"p:":"a:")+norm(q);if(GEO_CACHE.has(key))return GEO_CACHE.get(key);
+  const b=(HOME&&typeof HOME.la==="number")?HOME:{la:50.6,lo:4.3};const l=(navigator.language||"fr").slice(0,2);const lang=["fr","de","en"].includes(l)?l:"default";
+  const u="https://photon.komoot.io/api/?q="+encodeURIComponent(q)+"&limit="+(place?12:8)+"&lang="+lang+"&lat="+b.la.toFixed(2)+"&lon="+b.lo.toFixed(2)+(place?"&osm_tag=place":"");
+  const ctl=typeof AbortController!=="undefined"?new AbortController():null;const tm=setTimeout(()=>ctl&&ctl.abort(),8000);
+  try{const r=await fetch(u,ctl?{signal:ctl.signal}:{});if(!r.ok)throw 0;const j=await r.json();const seen=new Set(),out=[];
+    for(const f of j.features||[]){const pr=f.properties||{},g=f.geometry&&f.geometry.coordinates;if(!g||typeof g[0]!=="number")continue;
+      const isPlace=pr.osm_key==="place";if(place&&(!isPlace||!GEO_KINDS[pr.osm_value]))continue;
+      const pc=pr.osm_value==="postcode";const n=pc?(pr.city||pr.name):(pr.name||pr.city);if(!n)continue;const cc=String(pr.countrycode||"").toUpperCase();
+      const id=norm(n)+"|"+cc+"|"+g[1].toFixed(2)+"|"+g[0].toFixed(2);if(seen.has(id))continue;seen.add(id);
+      const where=[pc?pr.name:pr.postcode,pc?"":(pr.city&&pr.city!==n?pr.city:""),pr.county||pr.state].filter(Boolean);
+      const street=!isPlace&&pr.street?[pr.street,pr.housenumber].filter(Boolean).join(" "):"";
+      out.push({n:street?street+", "+(pr.city||n):n,la:g[1],lo:g[0],cc,kind:isPlace?(GEO_KINDS[pr.osm_value]||"Lieu"):"Adresse",d:where.join(" · ")})}
+    GEO_CACHE.set(key,out);return out}finally{clearTimeout(tm)}}
+function geoPick(r){return{n:r.n,la:r.la,lo:r.lo,cc:r.cc,p:cname(r.cc),q:[r.n,r.d,cname(r.cc)].filter(Boolean).join(", ")}}
+function geoList(arr,attr){return arr.map((r,i)=>`<button type="button" class="pick" data-${attr}="${i}"><b>${esc(r.n)}</b><span>${esc(r.kind)}${r.d?" · "+esc(r.d):""} · ${esc(cname(r.cc))}</span></button>`).join("")}
 async function askClaude(q,box){
   box.innerHTML=`<div class="empty">Recherche de « ${esc(q)} » en cours…</div>`;
   try{const sample=window.claude&&window.claude.use?await window.claude.use("sample"):null;
-    if(!sample){box.innerHTML=`<div class="empty">La recherche par code postal ou adresse n'est pas disponible ici. Cherche par nom de ville.</div>`;return}
+    if(!sample){let arr=[];try{arr=await photonSearch(q,false);if(!arr.length)arr=await photonSearch(q,true)}catch(_){box.innerHTML=`<div class="empty">${navigator.onLine?"La recherche n'a pas abouti. Réessaie dans un instant.":"Pas de connexion internet : la recherche des villages et codes postaux en a besoin."}</div>`;return}
+      if(!arr.length){box.innerHTML=`<div class="empty">Aucun lieu trouvé pour « ${esc(q)} ». Essaie « code postal + village ».</div>`;return}
+      box.innerHTML=`<div class="cgrp"><h3>Résultats de la recherche</h3><div class="plist">${geoList(arr,"ga")}</div></div><p class="foot">Lieux : © OpenStreetMap</p>`;
+      box.querySelectorAll("[data-ga]").forEach(bt=>bt.addEventListener("click",()=>choose(geoPick(arr[+bt.dataset.ga]))));return}
     const res=await sample.json(`Tu es un géocodeur. Trouve le ou les lieux réels correspondant à cette recherche (ville, village, code postal ou adresse, partout dans le monde) : "${q.replace(/"/g,"'")}".
 Réponds UNIQUEMENT avec un tableau JSON (1 à 5 éléments, le plus probable d'abord) d'objets {"nom": nom de la localité en français, "detail": code postal et/ou commune et région, "code_pays": code ISO 3166-1 alpha-2, "lat": latitude décimale, "lon": longitude décimale}. Si rien ne correspond, réponds [].`,{modelTier:"quick"});
     const arr=(Array.isArray(res)?res:[]).filter(r=>r&&typeof r.lat==="number"&&typeof r.lon==="number"&&Math.abs(r.lat)<=90&&Math.abs(r.lon)<=180);
@@ -767,6 +788,9 @@ function bindHome(box){box.querySelector("[data-home]").addEventListener("click"
   try{const sample=window.claude&&window.claude.use?await window.claude.use("sample"):null;
    if(sample){const r=await sample.json(`Tu es un géocodeur. Donne les coordonnées de cette adresse : "${q.replace(/"/g,"'")}". Réponds UNIQUEMENT avec un objet JSON {"lat": nombre, "lon": nombre}.`,{modelTier:"quick"});
     if(r&&typeof r.lat==="number"&&typeof r.lon==="number"&&Math.abs(r.lat)<=90&&Math.abs(r.lon)<=180){la=r.lat;lo=r.lon;prec="adresse"}}}catch(_){}
+  if(la==null){try{const want=parts.cc;let arr=await photonSearch(q,false);let m=arr.find(r=>r.cc===want&&r.kind==="Adresse")||arr.find(r=>r.cc===want);
+    if(m){la=m.la;lo=m.lo;prec=m.kind==="Adresse"?"adresse":"ville"}
+    else{arr=await photonSearch(`${parts.cp} ${parts.ville}`,true);m=arr.find(r=>r.cc===want);if(m){la=m.la;lo=m.lo;prec="ville"}}}catch(_){}}
   if(la==null){try{const C=await loadCities();const k=norm(parts.ville);const m=C.find(c=>c.cc===parts.cc&&c.k===k)||C.find(c=>c.cc===parts.cc&&c.k.startsWith(k));if(m){la=m.la;lo=m.lo;prec="ville"}}catch(_){}}
   go.disabled=false;
   if(la==null){msg.textContent=`Je n'ai pas réussi à localiser cette adresse. Vérifie la ville et le pays (ou essaie le nom local de la ville, par ex. « Brussels »), puis réessaie.`;return}
@@ -790,16 +814,25 @@ function openDep(){
     const hasDigit=/\d/.test(q);const res=hasDigit?[]:searchCities(q);
     let h="";
     if(res.length)h+=`<div class="cgrp"><h3>Villes</h3><div class="plist">${res.map((c,i)=>`<button type="button" class="pick" data-ci="${i}"><b>${esc(c.n)}</b><span>${esc(cname(c.cc))}${c.pop?` · ${c.pop.toLocaleString("fr-BE")} hab.`:""}</span></button>`).join("")}</div></div>`;
+    const wantGeo=(hasDigit?q.replace(/\D/g,"").length>=4:norm(q).length>=3);
+    if(wantGeo)h+=`<div id="geo" class="cgrp"><h3>Villages et localités</h3><div class="plist"><span class="foot">Recherche des villages…</span></div></div>`;
     h+=`<button type="button" class="btn${res.length?"":" pri"}" id="ai"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>${hasDigit?"Chercher ce code postal ou cette adresse":res.length?"Pas dans la liste ? Chercher partout (village, code postal…)":"Chercher « "+esc(q)+" » partout"}</button>`;
     box.innerHTML=h;
     box.querySelectorAll("[data-ci]").forEach(bt=>bt.addEventListener("click",()=>{const c=res[+bt.dataset.ci];choose({n:c.n,la:c.la,lo:c.lo,cc:c.cc,p:cname(c.cc),q:`${c.n}, ${cname(c.cc)}`})}));
     $("#ai").addEventListener("click",()=>askClaude(q,box));
+    if(wantGeo){const seq=++GEO_SEQ;clearTimeout(draw.gt);draw.gt=setTimeout(async()=>{let arr=[];try{arr=await photonSearch(q,true)}catch(_){arr=null}
+      const g=box.querySelector("#geo");if(seq!==GEO_SEQ||!g)return;
+      if(arr===null){g.remove();return}
+      arr=arr.filter(r=>!res.some(c=>c.cc===r.cc&&norm(c.n)===norm(r.n)&&Math.abs(c.la-r.la)<.05&&Math.abs(c.lo-r.lo)<.05));
+      if(!arr.length){g.remove();return}
+      g.innerHTML=`<h3>Villages et localités</h3><div class="plist">${geoList(arr,"gv")}</div><p class="foot" style="margin:4px 0 0">Lieux : © OpenStreetMap</p>`;
+      g.querySelectorAll("[data-gv]").forEach(bt=>bt.addEventListener("click",()=>choose(geoPick(arr[+bt.dataset.gv]))))},350)}
   };
   $("#scrim").hidden=false;inp.focus();draw();
   let tm;inp.addEventListener("input",()=>{clearTimeout(tm);tm=setTimeout(draw,120)});
   $("#depf").addEventListener("submit",e=>{e.preventDefault();const q=inp.value.trim();if(!q)return;const r=/\d/.test(q)?[]:searchCities(q);if(r.length)box.querySelector("[data-ci]").click();else askClaude(q,box)});
   $("#close").addEventListener("click",closeSheet);
-  loadCities().then(c=>{const s=$("#cstat");if(s)s.textContent=`${c.length.toLocaleString("fr-BE")} villes dans le monde. Pour un village ou un code postal, utilise « Chercher partout ».`;if(inp.value.trim())draw()}).catch(()=>{const s=$("#cstat");if(s)s.textContent="Liste des villes indisponible : utilise « Chercher partout »."});
+  loadCities().then(c=>{const s=$("#cstat");if(s)s.textContent=`${c.length.toLocaleString("fr-BE")} villes dans le monde. Les villages, hameaux et codes postaux s'affichent aussi en tapant.`;if(inp.value.trim())draw()}).catch(()=>{const s=$("#cstat");if(s)s.textContent="Liste des villes indisponible : utilise « Chercher partout »."});
 }
 $("#depBtn").addEventListener("click",openDep);
 function closeSheet(){$("#scrim").hidden=true;$("#scrim").innerHTML="";openK=null;if(lastFocus&&document.contains(lastFocus))lastFocus.focus()}
