@@ -318,7 +318,7 @@ const DOW=["lun","mar","mer","jeu","ven","sam","dim"];
 const pd=s=>{const[y,m,d]=s.split("-").map(Number);return new Date(y,m-1,d)};
 const iso=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
 const TODAY=iso(new Date());
-const APP_VERSION="12.15",APP_UPDATED="20/12/2026";
+const APP_VERSION="12.16",APP_UPDATED="20/12/2026";
 const FIVE=["Belgique","France","Pays-Bas","Allemagne","Angleterre"];const STD4=["Belgique","France","Allemagne","Pays-Bas"];
 const isStd=()=>UI.mode==="std";const MYC=()=>isStd()?STD4:FIVE;const myLbl=()=>isStd()?"Mes 4 pays":"Mes 5 pays";
 const NAME={"Pays-Bas":"Hollande"};
@@ -548,8 +548,10 @@ function cal(){
     h+=`<section class="we${mine?" mine":""}"><div class="we-h"><b>${lbl(sat)}</b><span>${L.length?L.length+" expo"+(L.length>1?"s":""):""}</span></div>`+(L.length?L.map(rowFn).join(""):`<div class="wefree">Week-end libre avec ces filtres</div>`)+`</section>`};
   if(q){const ks=Object.keys(byWe).sort();if(!ks.length)h+=`<div class="empty">Aucune expo ne correspond à « ${esc(q)} ». Élargis la zone ou la distance.</div>`;ks.forEach(k=>emit(k,byWe[k]))}
   else{const start=new Date(pd(TODAY));start.setDate(start.getDate()+(6-((start.getDay()+6)%7)-1));const d=new Date(start);
-    for(let i=0;i<N;i++){emit(iso(d),byWe[iso(d)]||[]);d.setDate(d.getDate()+7)}
-    h+=`<button type="button" class="btn" id="calmore">Voir les 12 week-ends suivants</button>`}
+    const last=Object.keys(byWe).sort().pop();let n=0;
+    while(last&&iso(d)<=last&&n<N){const L=byWe[iso(d)];if(L&&L.length){emit(iso(d),L);n++}d.setDate(d.getDate()+7)}
+    if(!n)h+=`<div class="empty">Aucune expo avec ces filtres. Élargis la zone ou la distance.</div>`;
+    else if(last&&iso(d)<=last)h+=`<button type="button" class="btn" id="calmore">Voir les week-ends suivants</button>`}
   return h;
 }
 function bindCal(){
