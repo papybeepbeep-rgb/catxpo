@@ -318,7 +318,7 @@ const DOW=["lun","mar","mer","jeu","ven","sam","dim"];
 const pd=s=>{const[y,m,d]=s.split("-").map(Number);return new Date(y,m-1,d)};
 const iso=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
 const TODAY=iso(new Date());
-const APP_VERSION="12.06",APP_UPDATED="20/12/2026";
+const APP_VERSION="12.07",APP_UPDATED="20/12/2026";
 const FIVE=["Belgique","France","Pays-Bas","Allemagne","Angleterre"];const STD4=["Belgique","France","Allemagne","Pays-Bas"];
 const isStd=()=>UI.mode==="std";const MYC=()=>isStd()?STD4:FIVE;const myLbl=()=>isStd()?"Mes 4 pays":"Mes 5 pays";
 const NAME={"Pays-Bas":"Hollande"};
@@ -440,13 +440,13 @@ function breedHits(id){const B=BREEDS.find(b=>b[0]===id);if(!B)return[];
   if(!B[2])return live.filter(s=>s.t).map(s=>({s,why:"Expo TICA : les Maine Coon polydactyles sont acceptés en championnat"}));
   return live.filter(s=>s.r&&B[2].test(s.r)).map(s=>{const parts=s.r.split(/[.;]\s+/);const why=parts.find(p=>B[2].test(p))||s.r;return{s,why:why.length>150?why.slice(0,147)+"…":why}})}
 function breedCard(){const cur=UI.breed||"mco";const counts={};BREEDS.forEach(b=>counts[b[0]]=breedHits(b[0]).length);
-  const opt=b=>`<option value="${b[0]}"${b[0]===cur?" selected":""}>${esc(b[1])}${counts[b[0]]?` (${counts[b[0]]})`:""}</option>`;
-  const withS=BREEDS.filter(b=>counts[b[0]]),without=BREEDS.filter(b=>!counts[b[0]]);
+  const opt=b=>`<option value="${b[0]}"${b[0]===cur?" selected":""}>${esc(b[1])}${counts[b[0]]?` (${counts[b[0]]})`:" – pas encore de spéciale"}</option>`;
+  const sorted=[...BREEDS].sort((a,b)=>a[1].localeCompare(b[1],"fr",{sensitivity:"base"}));
   let hits=breedHits(cur).sort((a,b)=>a.s.d1.localeCompare(b.s.d1)||((a.s.km??9e9)-(b.s.km??9e9)));
   const all=!!UI.breedAll,shown=all?hits:hits.slice(0,6),B=BREEDS.find(b=>b[0]===cur)||BREEDS[0];
   let h=`<section class="card breedc"><div class="sect"><h3>🐈 Expos spéciales par race</h3><span>${hits.length} expo${hits.length>1?"s":""}</span></div>
    <label class="muted" for="breedSel" style="font-size:.85rem">Choisis une race : les expos qui annoncent une spéciale pour elle s'affichent.</label>
-   <select id="breedSel" class="breedsel"><optgroup label="Spéciales annoncées">${withS.map(opt).join("")}</optgroup>${without.length?`<optgroup label="Pas encore de spéciale annoncée">${without.map(opt).join("")}</optgroup>`:""}</select>`;
+   <select id="breedSel" class="breedsel">${sorted.map(opt).join("")}</select>`;
   if(!hits.length)h+=`<p class="muted" style="margin:8px 0 0">Aucune spéciale ${esc(B[1])} annoncée pour l'instant. Les spéciales sont souvent publiées quelques semaines avant l'expo : reviens voir après les prochaines mises à jour. Les expos « toutes races » acceptent aussi ton chat.</p>`;
   else h+=`<div class="list" style="margin-top:8px">${shown.map(({s,why})=>`<div class="jleft">${esc(why)}</div>`+row(s)).join("")}</div>${hits.length>6?`<button type="button" class="btn" id="breedAll" style="margin-top:8px">${all?"Afficher moins":"Voir les "+hits.length+" expos"}</button>`:""}`;
   return h+`</section>`}
@@ -466,7 +466,7 @@ function home(){
   const mx=Math.max(1,...stats.map(s=>s.n));
   const myN=Object.keys(PLAN).filter(k=>byKey[k]&&PLAN[k].status).length;
   let h=`<div><h2>Bonjour !</h2><p class="muted" style="margin:4px 0 0">${std?"Ton Maine Coon standard peut concourir dans toutes les fédérations : FIFe, LOOF, WCF, TICA et clubs indépendants.":"Seules les expos TICA acceptent ton Maine Coon polydactyle en championnat."}</p></div>
-  <div class="seg" role="group" aria-label="Pour quel chat ?"><button type="button" data-mode="poly" aria-pressed="${!std}">🐾 Chat polydactyle</button><button type="button" data-mode="std" aria-pressed="${std}">Chat standard</button></div>`;
+  <div class="seg" role="group" aria-label="Pour quel chat ?" style="justify-content:center"><button type="button" data-mode="poly" aria-pressed="${!std}">🐾 Chat polydactyle</button><button type="button" data-mode="std" aria-pressed="${std}">Chat standard</button></div>`;
   if(next){const n=daysTo(next);h+=`<button type="button" class="hero" data-k="${next.k}"><div><div class="eyebrow">${std?"Prochaine expo à moins de 400 km":"Prochaine expo TICA à moins de 600 km"}</div><h2>${nt(esc(next.v.split(",")[0]))}</h2><p>${nt(esc(next.cl))} · ${dlong(next)} · ${kmTxt(next)}</p></div><div class="count-big"><b>${n<=0?"!":n}</b><span>${n<=0?"en cours":n===1?"jour":"jours"}</span></div></button>`}
   const due=dueReminders();
   if(!due.length){const nx=Object.keys(PLAN).filter(k=>byKey[k]&&PLAN[k].status==="interesse").map(k=>byKey[k]).filter(s=>s.d1&&!s.x&&upcoming(s)).sort((a,b)=>a.d1.localeCompare(b.d1)).slice(0,3);if(nx.length)h+=`<section class="remind"><div class="sect"><h3>🔔 Prochains rappels</h3><span>${nx.length} expo${nx.length>1?"s":""}</span></div><p class="muted" style="margin:0 0 8px;font-size:.88rem">Aucune de tes expos « Intéressé » n'a lieu dans moins de ${RAPPEL_J} jours. Le rappel s'affichera ici à ces dates :</p><div class="list">${nx.map(s=>`<div class="jleft">Rappel le ${rappelDate(s).toLocaleDateString("fr-BE",{day:"numeric",month:"long",year:"numeric"})}</div>`+row(s)).join("")}</div></section>`}
