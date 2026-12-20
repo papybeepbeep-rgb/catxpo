@@ -318,7 +318,7 @@ const DOW=["lun","mar","mer","jeu","ven","sam","dim"];
 const pd=s=>{const[y,m,d]=s.split("-").map(Number);return new Date(y,m-1,d)};
 const iso=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
 const TODAY=iso(new Date());
-const APP_VERSION="12.18",APP_UPDATED="20/12/2026";
+const APP_VERSION="12.19",APP_UPDATED="20/12/2026";
 const FIVE=["Belgique","France","Pays-Bas","Allemagne","Angleterre"];const STD4=["Belgique","France","Allemagne","Pays-Bas"];
 const isStd=()=>UI.mode==="std";const MYC=()=>isStd()?STD4:FIVE;const myLbl=()=>isStd()?"Mes 4 pays":"Mes 5 pays";
 const NAME={"Pays-Bas":"Hollande"};
@@ -543,7 +543,6 @@ function cal(){
   let h=`<div><h2>Calendrier</h2></div>
   <label class="search" for="q"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input id="q" type="search" placeholder="Ville, club, pays…" value="${esc(UI.q)}" autocomplete="off"></label>
   <label class="fedsel"><span class="muted">Fédération</span><select id="fedSel">${fedOptions()}</select></label>
-  <p class="muted" style="margin:0;font-size:.8rem"><span class="chip c-ok">Poly OK</span> polydactyles et standards acceptés (TICA) · <span class="chip c-std">Standard</span> chats au standard</p>
   <div class="seg" role="group" aria-label="Zone">${[["5",myLbl()],["eu","Europe"],["w","Monde"]].map(([v,t])=>`<button type="button" data-zone="${v}" aria-pressed="${UI.zone===v}">${t}</button>`).join("")}</div>
   <div class="distbox"><span class="muted">Distance max depuis ton point de départ (<b>${UI.max>=2500?"illimitée":UI.max+" km"}</b>)</span><div class="seg" role="group" aria-label="Distance max">${[[50,"50 km"],[100,"100 km"],[150,"150 km"],[200,"200 km"],[300,"300 km"],[500,"500 km"],[1000,"1 000 km"],[2500,"Illimitée"]].map(([v,t])=>`<button type="button" data-km="${v}" aria-pressed="${UI.max===v}">${t}</button>`).join("")}</div><label class="kmin">Autre distance : <input id="kmc" type="number" inputmode="numeric" min="5" max="2400" step="5" placeholder="ex. 250" value="${[50,100,150,200,300,500,1000,2500].includes(UI.max)?"":UI.max}"> km <button type="button" class="btn kmok" id="kmok">OK</button></label></div>
   <div class="frow"><label class="muted" for="hx" style="display:flex;gap:6px;align-items:center"><input id="hx" type="checkbox"${UI.hideX?" checked":""}> Masquer les annulées</label><span class="muted" id="rc">${all.length} expo${all.length>1?"s":""}</span></div>`;
