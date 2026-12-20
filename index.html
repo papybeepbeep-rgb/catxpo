@@ -318,7 +318,7 @@ const DOW=["lun","mar","mer","jeu","ven","sam","dim"];
 const pd=s=>{const[y,m,d]=s.split("-").map(Number);return new Date(y,m-1,d)};
 const iso=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
 const TODAY=iso(new Date());
-const APP_VERSION="12.11",APP_UPDATED="20/12/2026";
+const APP_VERSION="12.12",APP_UPDATED="20/12/2026";
 const FIVE=["Belgique","France","Pays-Bas","Allemagne","Angleterre"];const STD4=["Belgique","France","Allemagne","Pays-Bas"];
 const isStd=()=>UI.mode==="std";const MYC=()=>isStd()?STD4:FIVE;const myLbl=()=>isStd()?"Mes 4 pays":"Mes 5 pays";
 const NAME={"Pays-Bas":"Hollande"};
@@ -416,7 +416,6 @@ function row(s){
 // ---------- Expos spéciales par race ----------
 const BREEDS=[
  ["mco","Maine Coon",/maine[\s-]*coon|\bmco\b|\bmccf\b/i],
- ["poly","Maine Coon polydactyle (TICA)",null],
  ["rag","Ragdoll",/ragdoll/i],["sco","Scottish Fold / Straight",/scottish|highland\s*fold|\bsf[sl]\b/i],
  ["bri","British Shorthair / Longhair",/british|britisch|\bbrits\b|\bb[sl]h\b|\bbkh\b/i],
  ["per","Persan / Exotic",/persan|persian|perser|exoti|\bper\b|\bexo\b|\bacep\b/i],
@@ -440,15 +439,16 @@ function breedHits(id){if(id==="all"){const out=[];SHOWS.filter(s=>!s.x&&upcomin
   const live=SHOWS.filter(s=>!s.x&&upcoming(s)&&s.d1);
   if(!B[2])return live.filter(s=>s.t).map(s=>({s,why:"Expo TICA : les Maine Coon polydactyles sont acceptés en championnat"}));
   return live.filter(s=>s.r&&B[2].test(s.r)).map(s=>{const parts=s.r.split(/[.;]\s+/);const why=parts.find(p=>B[2].test(p))||s.r;return{s,why:why.length>150?why.slice(0,147)+"…":why}})}
-function breedCard(){const cur=UI.breed||"mco";const counts={};BREEDS.forEach(b=>counts[b[0]]=breedHits(b[0]).length);
+function breedCard(){const cur=UI.breed||"all";const counts={};BREEDS.forEach(b=>counts[b[0]]=breedHits(b[0]).length);
   const opt=b=>`<option value="${b[0]}"${b[0]===cur?" selected":""}>${esc(b[1])}${counts[b[0]]?` (${counts[b[0]]})`:" – pas encore de spéciale"}</option>`;
   const sorted=[...BREEDS].sort((a,b)=>a[1].localeCompare(b[1],"fr",{sensitivity:"base"}));counts.all=breedHits("all").length;
-  let hits=breedHits(cur).sort((a,b)=>a.s.d1.localeCompare(b.s.d1)||((a.s.km??9e9)-(b.s.km??9e9)));
+  let hits=cur==="all"?[]:breedHits(cur).sort((a,b)=>a.s.d1.localeCompare(b.s.d1)||((a.s.km??9e9)-(b.s.km??9e9)));
   const all=!!UI.breedAll,shown=all?hits:hits.slice(0,6),B=cur==="all"?["all","toutes races"]:(BREEDS.find(b=>b[0]===cur)||BREEDS[0]);
-  let h=`<section class="card breedc"><div class="sect"><h3>🐈 Expos spéciales par race</h3><span>${hits.length} expo${hits.length>1?"s":""}</span></div>
+  let h=`<section class="card breedc"><div class="sect"><h3>🐈 Expos spéciales par race</h3><span>${cur==="all"?"":hits.length+" expo"+(hits.length>1?"s":"")}</span></div>
    <label class="muted" for="breedSel" style="font-size:.85rem">Choisis une race : les expos qui annoncent une spéciale pour elle s'affichent.</label>
-   <select id="breedSel" class="breedsel"><option value="all"${cur==="all"?" selected":""}>🐾 Toutes les races (${counts.all})</option>${sorted.map(opt).join("")}</select>`;
-  if(!hits.length)h+=`<p class="muted" style="margin:8px 0 0">Aucune spéciale ${esc(B[1])} annoncée pour l'instant. Les spéciales sont souvent publiées quelques semaines avant l'expo : reviens voir après les prochaines mises à jour. Les expos « toutes races » acceptent aussi ton chat.</p>`;
+   <select id="breedSel" class="breedsel"><option value="all"${cur==="all"?" selected":""}>🐾 Toutes les races</option>${sorted.map(opt).join("")}</select>`;
+  if(cur==="all")h+=`<p class="muted" style="margin:8px 0 0;font-size:.85rem">Toutes les races sont acceptées dans les expos. Choisis une race dans la liste pour voir les expos qui lui consacrent une spéciale.</p>`;
+  else if(!hits.length)h+=`<p class="muted" style="margin:8px 0 0">Aucune spéciale ${esc(B[1])} annoncée pour l'instant. Les spéciales sont souvent publiées quelques semaines avant l'expo : reviens voir après les prochaines mises à jour. Les expos « toutes races » acceptent aussi ton chat.</p>`;
   else h+=`<div class="list" style="margin-top:8px">${shown.map(({s,why})=>`<div class="jleft">${esc(why)}</div>`+row(s)).join("")}</div>${hits.length>6?`<button type="button" class="btn" id="breedAll" style="margin-top:8px">${all?"Afficher moins":"Voir les "+hits.length+" expos"}</button>`:""}`;
   return h+`</section>`}
 function bindBreed(root){const sel=root.querySelector("#breedSel");if(sel)sel.addEventListener("change",()=>{UI.breed=sel.value;UI.breedAll=false;saveUI();render()});
@@ -482,7 +482,7 @@ function home(){
   h+=`<div class="stats">${ST.map(([id,n,l])=>`<button type="button" class="stat statbtn" data-hstat="${id}" aria-expanded="${UI.hstat===id}"><b>${n}</b><span>${l}</span><i class="chev" aria-hidden="true">${UI.hstat===id?"▲":"▼"}</i></button>`).join("")}</div>`;
   if(cur){const byDist=false;const L=[...cur[3]].sort((a,b)=>byDist?((a.km??9e9)-(b.km??9e9))||a.d1.localeCompare(b.d1):(a.d1||"9").localeCompare(b.d1||"9"));const shown=UI.hstatAll?L:L.slice(0,8);
     h+=`<section class="card hstatp"><div class="sect"><h3>${cur[1]} ${esc(cur[2])}</h3><button type="button" class="linkbtn" data-hstat="${cur[0]}">Fermer ✕</button></div>${L.length?`<p class="muted" style="margin:0 0 8px;font-size:.85rem">${byDist?"Les plus proches d'abord.":"Par date."}</p><div class="list">${shown.map(row).join("")}</div>${L.length>8?`<button type="button" class="btn" id="hstatAll" style="margin-top:8px">${UI.hstatAll?"Afficher moins":"Voir les "+L.length+" expos"}</button>`:""}`:`<p class="muted" style="margin:0">${cur[0]==="plan"?"Ton planning est vide : touche « Intéressé » dans la fiche d'une expo pour l'ajouter.":"Aucune expo pour l'instant."}</p>`}</section>`}
-  h+=breedCard();
+  if(std)h+=breedCard();
   h+=`<section><div class="sect"><h3>Les plus proches de ${DEP.home?"chez toi":esc(DEP.n)}</h3><span>${std?"Toutes fédérations":"TICA · Poly OK"}</span></div><div class="hscroll">${nearest.map(s=>`<button type="button" class="mini ${kc(s.p)}" data-k="${s.k}"><div class="km">${s.km}<small>km</small></div><h3>${nt(esc(s.v.split(",")[0]))}</h3><p>${dlong(s)}</p><p>${cc(s.p)} ${nt(esc(s.cl))}</p></button>`).join("")}</div></section>`;
   h+=`<section class="card lavid"><a class="lvlogo" href="${LAVID.fb}" target="_blank" rel="noopener" aria-label="Lavidenho sur Facebook"><img src="${LAVID.logo}" alt="Logo Lavidenho" width="96" height="96"></a><div class="lvtxt"><h3><span translate="no" class="notranslate">Lavidenho</span> <small>« La vie d'en haut »</small></h3><p>Créations artisanales en bois, sur mesure et personnalisables, pour les chats, les éleveurs et les exposants en expositions félines : chaque pièce allie praticité et esthétique. Atelier à Le Maisnil (Hauts-de-France).</p><p class="lvlinks"><a href="${LAVID.fb}" target="_blank" rel="noopener">Page Facebook ↗</a> · <a href="${LAVID.web}" target="_blank" rel="noopener">Site lavidenho.com ↗</a></p></div></section>`;
   h+=`<p class="foot">Données : calendriers officiels TICA, FIFe, WCF et GCCF, LOOF, sites des clubs, Facebook et agenda Feline World, mis à jour le ${APP_UPDATED}. Distances estimées depuis ${DEP.home?"chez toi":esc(DEP.n)} (vol d'oiseau × 1,25 pour la route en Europe, vol d'oiseau ailleurs). Touche le lieu de départ en haut pour le changer. Vérifie toujours la fiche officielle avant de t'inscrire.</p>`;
@@ -545,7 +545,7 @@ function cal(){
     const L=byWe[sat]||[];shown+=L.length;const mine=L.some(s=>PLAN[s.k]&&PLAN[s.k].status);
     h+=`<section class="we${mine?" mine":""}"><div class="we-h"><b>${lbl(sat)}</b><span>${L.length?L.length+" expo"+(L.length>1?"s":""):""}</span></div>`;
     h+=L.length?L.map(s=>{const st=PLAN[s.k]&&PLAN[s.k].status,[pl,pc]=poly(s),dd=pd(s.d1),wd=(dd.getDay()+6)%7;const day=wd<5?`<span class="weday">${["lun","mar","mer","jeu","ven"][wd]} ${dd.getDate()}</span> `:"";
-      return `<button type="button" class="wev" data-k="${s.k}"><span class="cc ${kc(s.p)}">${CODE[s.p]||esc(s.p.slice(0,2).toUpperCase())}</span><span class="wen">${st?`<span class="star" title="Dans mon planning">★</span> `:""}${day}<b>${nt(esc(s.v.split(" (")[0].split(",")[0]))}</b> <span class="wef">· ${esc(s.f)}</span>${/maine coon/i.test(s.r||"")?` <span class="wemc">Maine Coon</span>`:""}<span class="wecl">${nt(esc(s.cl))}</span></span><span class="wer"><span class="chip ${pc}">${pl}</span><span class="kmv">${kmTxt(s)}</span></span></button>`}).join(""):`<div class="wefree">Week-end libre avec ces filtres</div>`;
+      return `<button type="button" class="wev" data-k="${s.k}"><span class="cc ${kc(s.p)}">${CODE[s.p]||esc(s.p.slice(0,2).toUpperCase())}</span><span class="wen">${st?`<span class="star" title="Dans mon planning">★</span> `:""}${day}<b>${nt(esc(s.v.split(" (")[0].split(",")[0]))}</b> <span class="wef">· ${esc(s.f)}</span><span class="wecl">${nt(esc(s.cl))}</span></span><span class="wer"><span class="chip ${pc}">${pl}</span><span class="kmv">${kmTxt(s)}</span></span></button>`}).join(""):`<div class="wefree">Week-end libre avec ces filtres</div>`;
     h+=`</section>`;d.setDate(d.getDate()+7)}
   h+=`<button type="button" class="btn" id="calmore">Voir les ${12} week-ends suivants</button>`;
   return h;
