@@ -1,5 +1,5 @@
 // Catxpo : fonctionne hors connexion et se met à jour tout seul
-const CACHE="catxpo-v48";
+const CACHE="catxpo-v49";
 const CORE=["./","index.html","manifest.webmanifest","icon-180.png","icon-192.png","icon-512.png","icon-maskable-512.png"];
 self.addEventListener("install",e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(CORE)).then(()=>self.skipWaiting()))});
 self.addEventListener("activate",e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
@@ -12,3 +12,9 @@ self.addEventListener("fetch",e=>{
   // le reste : copie locale, rafraîchie en arrière-plan
   e.respondWith(caches.match(r).then(hit=>{const net=fetch(r).then(res=>{if(res.ok){const c=res.clone();caches.open(CACHE).then(ca=>ca.put(r,c))}return res}).catch(()=>hit);return hit||net}));
 });
+// notifications du club : une expo ajoutée au planning du club
+self.addEventListener("push",e=>{let d={};try{d=e.data?e.data.json():{}}catch(_){d={b:e.data?e.data.text():""}}
+  e.waitUntil(self.registration.showNotification(d.t||"Catxpo",{body:d.b||"Le planning du club a changé.",icon:"icon-192.png",badge:"icon-192.png",tag:"club-"+(d.k||"maj"),data:{club:d.club||""}}))});
+self.addEventListener("notificationclick",e=>{e.notification.close();const club=(e.notification.data||{}).club||"";
+  e.waitUntil(self.clients.matchAll({type:"window",includeUncontrolled:true}).then(L=>{for(const c of L){if("focus"in c){c.postMessage({type:"club",club});return c.focus()}}
+    return self.clients.openWindow("./?v=club"+(club?"&c="+encodeURIComponent(club):""))}))});
