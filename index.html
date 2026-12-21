@@ -318,7 +318,7 @@ const DOW=["lun","mar","mer","jeu","ven","sam","dim"];
 const pd=s=>{const[y,m,d]=s.split("-").map(Number);return new Date(y,m-1,d)};
 const iso=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
 const TODAY=iso(new Date());
-const APP_VERSION="12.27",APP_UPDATED="21/12/2026";
+const APP_VERSION="12.28",APP_UPDATED="21/12/2026";
 const FIVE=["Belgique","France","Pays-Bas","Allemagne","Angleterre"];const STD4=["Belgique","France","Allemagne","Pays-Bas"];
 const isStd=()=>UI.mode==="std";const MYC=()=>isStd()?STD4:FIVE;const myLbl=()=>isStd()?"Mes 4 pays":"Mes 5 pays";
 const NAME={"Pays-Bas":"Hollande"};
@@ -562,7 +562,13 @@ function bindCal(){
   const mo=$("#calmore");if(mo)mo.addEventListener("click",()=>{const y=$("#main").scrollTop;UI.calN=(UI.calN||12)+12;render();$("#main").scrollTop=y});
 }
 function plan(){if(clubOn()&&UI.ptab==="club")return planSwitch()+clubView();return planSwitch()+planInner()+backupCard()}
+function purgePast(){const lim=new Date(Date.now()-3*864e5).toISOString().slice(0,10);let n=0;
+  for(const k of Object.keys(PLAN)){const sh=byKey[k],p=PLAN[k]||{};let past;
+    if(sh)past=!upcoming(sh);else{const d=(/^\d{4}-\d{2}-\d{2}$/.test(p.d1||"")?p.d1:"")||(k.match(/^\d{4}-\d{2}-\d{2}/)||[""])[0];past=!!d&&d<lim}
+    if(past){delete PLAN[k];n++}}
+  if(n)savePlan();return n}
 function planInner(){
+  purgePast();
   const ks=Object.keys(PLAN).filter(k=>byKey[k]&&PLAN[k].status);
   const items=ks.map(k=>byKey[k]).sort((a,b)=>(a.d1||"9").localeCompare(b.d1||"9"));
   const ins=items.filter(s=>PLAN[s.k].status==="inscrit");
@@ -570,7 +576,7 @@ function planInner(){
   if(!items.length)return h+`<div class="empty"><p style="margin:0 0 6px"><b>Ton planning est vide.</b></p><p style="margin:0">Ouvre une expo depuis l'accueil, le calendrier ou l'explorateur, puis choisis « Intéressé » ou « Inscrit ». Tu pourras y suivre ta checklist et tes notes.</p></div>`;
   h+=`<div class="stats" style="grid-template-columns:repeat(3,1fr)"><div class="stat"><b>${items.length}</b><span>expos au planning</span></div><div class="stat"><b>${ins.length}</b><span>inscrit</span></div><div class="stat"><b>${items.filter(s=>PLAN[s.k].status==="interesse").length}</b><span>intéressé</span></div></div>`;
   const grp=[["inscrit","Inscrit"],["interesse","Intéressé"],["peutetre","Peut-être"]];
-  grp.forEach(([st,t])=>{const l=items.filter(s=>PLAN[s.k].status===st);if(!l.length)return;h+=`<div class="grp">${t} · ${l.length}</div><div class="pl">`;l.forEach(s=>{const c=PLAN[s.k].checks||{};const done=CHECKS.filter(([k])=>c[k]).length;h+=`<div>${row(s)}<div class="prog" title="${done}/${CHECKS.length} étapes"><i style="width:${done/CHECKS.length*100}%"></i></div><div class="muted" style="font-size:.78rem;margin-top:3px">${done}/${CHECKS.length} étapes de préparation${!upcoming(s)?" · expo passée":""}</div></div>`});h+=`</div>`});
+  grp.forEach(([st,t])=>{const l=items.filter(s=>PLAN[s.k].status===st);if(!l.length)return;h+=`<div class="grp">${t} · ${l.length}</div><div class="pl">`;l.forEach(s=>{const c=PLAN[s.k].checks||{};const done=CHECKS.filter(([k])=>c[k]).length;h+=`<div>${row(s)}<div class="prog" title="${done}/${CHECKS.length} étapes"><i style="width:${done/CHECKS.length*100}%"></i></div><div class="muted" style="font-size:.78rem;margin-top:3px">${done}/${CHECKS.length} étapes de préparation</div></div>`});h+=`</div>`});
   return h;
 }
 function bindAcc(root){root.querySelectorAll("[data-acc]").forEach(b=>b.addEventListener("click",()=>openWelcome(true)))}
@@ -1394,7 +1400,7 @@ function langCard(){const cur=LANG_PREF;return`<section class="card" translate="
   <select id="langSel" class="notranslate" style="width:100%;font-size:16px;padding:10px;border-radius:12px">${LANGS.map(([c,n])=>`<option value="${c}"${c===cur?" selected":""}>${c==="auto"?"🌐 "+n+" ("+((LANGS.find(x=>x[0]===langDevice())||[0,langDevice()])[1])+")":n}</option>`).join("")}</select></section>`}
 function bindLang(){const s=$("#langSel");if(s)s.addEventListener("change",()=>{try{localStorage.setItem("catxpo-lang",s.value)}catch(e){}const l=s.value==="auto"?langDevice():s.value;setGt(l);const u=new URL(location.href);u.searchParams.delete("lang");location.replace(u.href)})}
 
-render();importFromLink();addEventListener("hashchange",importFromLink);
+purgePast();render();importFromLink();addEventListener("hashchange",importFromLink);
 (function(){if(window.__noSplash)return;try{const tb=[...document.querySelectorAll(".tabbar button")].filter(b=>b.dataset.v!=="explore");if(!tb.length)return;const lg=document.querySelector(".brand .logo svg");const d=document.createElement("div");d.id="splash";d.setAttribute("role","dialog");d.setAttribute("aria-modal","true");d.setAttribute("aria-label","Catxpo");
 d.innerHTML=`<div class="splogo" aria-hidden="true">${lg?lg.outerHTML:""}</div><h1 class="notranslate" translate="no">Catxpo</h1><nav class="spnav" aria-label="Navigation">${tb.map(b=>`<button type="button" data-sv="${b.dataset.v}">${b.innerHTML.replace(/ id="badge"/,"")}</button>`).join("")}</nav>`;
 document.body.appendChild(d);document.documentElement.classList.add("splashing");
