@@ -318,7 +318,7 @@ const DOW=["lun","mar","mer","jeu","ven","sam","dim"];
 const pd=s=>{const[y,m,d]=s.split("-").map(Number);return new Date(y,m-1,d)};
 const iso=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
 const TODAY=iso(new Date());
-const APP_VERSION="12.30",APP_UPDATED="22/12/2026";
+const APP_VERSION="12.31",APP_UPDATED="22/12/2026";
 const FIVE=["Belgique","France","Pays-Bas","Allemagne","Angleterre"];const STD4=["Belgique","France","Allemagne","Pays-Bas"];
 const isStd=()=>UI.mode==="std";const MYC=()=>isStd()?STD4:FIVE;const myLbl=()=>isStd()?"Mes 4 pays":"Mes 5 pays";
 const NAME={"Pays-Bas":"Hollande"};
@@ -427,7 +427,7 @@ const BREEDS=[
  ["aby","Abyssin / Somali",/abyssin|somali/i],["cha","Chartreux",/chartreux/i],
  ["ori","Oriental / Siamois",/oriental|siamo?is|siamese|\bsiam\b/i],["bur","Burmese / Burmilla",/burm[ei]s|burmilla/i],
  ["sin","Singapura",/singapura/i],["lyk","Lykoi",/lykoi/i],["mun","Munchkin",/munchkin/i],
- ["ram","Ragamuffin",/ragamuffin/i],["tur","Angora turc / Turc de Van",/angora|turc de van|turkish/i],
+ ["ram","Ragamuffin",/ragamuffin/i],["tua","Angora turc",/angora|turkish angora|türkisch angora/i],["tuv","Turc de Van",/turc de van|turkish van|türkisch van|van turc/i],
  ["rus","Bleu russe / Nebelung",/bleu russe|russian blue|russisch|nebelung/i],["kor","Korat",/korat/i],
  ["ton","Tonkinois",/tonkin/i],["bom","Bombay",/bombay/i],["bal","Balinais",/balin/i],["ocy","Ocicat",/ocicat/i],
  ["mau","Mau égyptien",/egypti|\bmau\b/i],["toy","Toyger",/toyger/i],["lap","LaPerm",/la\s*perm/i],
