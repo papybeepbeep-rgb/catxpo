@@ -311,6 +311,25 @@ html,body{margin:0}.app{height:100vh;height:100dvh}input,select,textarea{font-si
 .elprev img{width:100%;height:100%;object-fit:contain}
 .elbtns{display:flex;gap:8px;flex-wrap:wrap;flex:1;min-width:0}.elbtns .btn{flex-direction:row;gap:6px;padding:9px 12px;font-size:.88rem;width:auto}
 @media (max-width:380px){.ehero.haslogo{padding-right:96px}.ehlogo{width:70px;height:70px;right:12px}}
+.chseg{margin:0 0 12px}
+.chat{display:flex;flex-direction:column;gap:10px}
+.chtop{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.chtt{display:flex;flex-direction:column;min-width:0}.chtt small{font-size:.75rem;color:var(--muted)}.chtt b{font-size:1rem}
+.chthreads{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.chthreads small{width:100%}
+.chlist{display:flex;flex-direction:column;gap:6px;max-height:min(58vh,520px);overflow-y:auto;padding:8px;border-radius:14px;background:color-mix(in srgb,var(--t-plan,#e8a400) 6%,var(--surface2));border:1px solid var(--line);overscroll-behavior:contain}
+.chempty{margin:18px 6px;text-align:center;color:var(--muted);font-size:.9rem}
+.chday{align-self:center;font-size:.72rem;color:var(--muted);background:var(--surface);border:1px solid var(--line);border-radius:99px;padding:2px 10px;margin:6px 0 2px;text-transform:capitalize}
+.chm{display:flex}.chm.me{justify-content:flex-end}
+.chb{max-width:82%;display:flex;flex-direction:column;gap:2px;padding:7px 10px;border-radius:14px 14px 14px 4px;background:var(--surface);border:1px solid var(--line);box-shadow:0 1px 2px rgba(0,0,0,.05)}
+.chm.me .chb{border-radius:14px 14px 4px 14px;background:color-mix(in srgb,var(--t-elev) 16%,var(--surface));border-color:color-mix(in srgb,var(--t-elev) 35%,transparent)}
+.chn{font-size:.78rem;color:color-mix(in srgb,var(--t-elev) 75%,var(--fg))}
+.cht{white-space:pre-wrap;overflow-wrap:anywhere;font-size:.93rem;line-height:1.35}.cht a{color:inherit;text-decoration:underline}
+.chw{align-self:flex-end;font-size:.68rem;color:var(--muted);display:flex;gap:4px;align-items:center}
+.chm.del .chb{opacity:.6}.chm.del i{font-size:.85rem}
+.chdel{background:none;border:0;padding:0 2px;font:inherit;font-size:.75rem;cursor:pointer;color:var(--muted)}
+.chform{display:flex;gap:8px;align-items:flex-end}.chform textarea{flex:1;min-width:0;resize:vertical;min-height:44px;max-height:160px;font:inherit;padding:9px 11px;border-radius:12px;border:1.5px solid var(--line);background:var(--surface);color:var(--fg)}
+.chform textarea:focus{border-color:var(--t-elev);outline:none}
+.chform .btn{flex:0 0 auto}
+.chfoot{font-size:.78rem;margin:0}.chfoot .lnk{background:none;border:0;padding:0;font:inherit;color:inherit;text-decoration:underline;cursor:pointer}
 </style>
 </head>
 <body>
@@ -351,7 +370,7 @@ const DOW=["lun","mar","mer","jeu","ven","sam","dim"];
 const pd=s=>{const[y,m,d]=s.split("-").map(Number);return new Date(y,m-1,d)};
 const iso=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
 const TODAY=iso(new Date());
-const APP_VERSION="12.37",APP_UPDATED="26/12/2026";
+const APP_VERSION="12.38",APP_UPDATED="26/12/2026";
 const FIVE=["Belgique","France","Pays-Bas","Allemagne","Angleterre"];const STD4=["Belgique","France","Allemagne","Pays-Bas"];
 const isStd=()=>UI.mode==="std";const MYC=()=>isStd()?STD4:FIVE;const myLbl=()=>isStd()?"Mes 4 pays":"Mes 5 pays";
 const NAME={"Pays-Bas":"Hollande"};
@@ -661,7 +680,7 @@ function contact(){
 <p>Catxpo t'aide à suivre les expositions félines. Cette charte explique quelles données l'application utilise, où elles vont et quels sont tes droits. En résumé : pas de publicité, pas de pistage, aucune revente de données.</p>
 <h4>1. Qui est responsable</h4><p>Catxpo est édité par un particulier, éleveur de Maine Coon en Belgique. Pour toute question sur tes données : <b class="sel">${esc(CONTACT_EMAIL||"via l'onglet Contact")}</b>.</p>
 <h4>2. Ce qui reste sur ton téléphone</h4><p>Ton planning (statuts, cases cochées, notes), ton élevage (noms, dates de naissance, robes, numéros de puce, statuts), les photos des cartes d'identité et ton adresse de départ sont enregistrés dans le stockage de ton navigateur, sur ton appareil. Ils n'en sortent que dans les cas décrits ci-dessous.</p>
-<h4>3. Abonnement et partage entre téléphones</h4><p>Quand tu actives un code, le serveur de Catxpo (hébergé par Cloudflare) enregistre ce code, un identifiant aléatoire de ton appareil, la date d'activation et le type de navigateur, pour vérifier ton abonnement.</p><p>Avec un code actif, ton planning, ton élevage, les photos des cartes et ton adresse de départ sont aussi copiés sur ce serveur, pour être partagés avec les autres téléphones qui utilisent le même code (ou un code relié à la demande des utilisateurs) et servir de copie de secours. L'éditeur ne consulte pas ces données, sauf à ta demande pour t'aider en cas de problème.</p><p><b>Clubs.</b> Si ton code fait partie d'un club, le serveur garde le planning du club (les expos choisies par la ou le responsable et ses mots), le prénom que tu choisis dans l'onglet Club et tes réponses « J'y vais / Peut-être / Pas cette fois ». Ces informations sont visibles par les membres de ton club. Ton planning personnel et ton élevage ne sont jamais partagés avec le club. Si tu actives les notifications, le serveur garde l'adresse d'envoi fournie par ton téléphone ; les messages passent par le service de notifications de ton téléphone (Google, Apple ou Mozilla). Tu peux les désactiver à tout moment dans l'onglet Club.</p><p><b>Comptage des installations.</b> À la première ouverture, puis au plus une fois par jour, l'application envoie au serveur un identifiant aléatoire de l'appareil, la langue du téléphone, son type (Android, iPhone…), l'état de l'essai ou de l'abonnement et, si tu es arrivé par un lien publicitaire, le nom de ce lien. Aucun nom, e-mail, numéro ni position. Cela sert seulement à compter les installations.</p>
+<h4>3. Abonnement et partage entre téléphones</h4><p>Quand tu actives un code, le serveur de Catxpo (hébergé par Cloudflare) enregistre ce code, un identifiant aléatoire de ton appareil, la date d'activation et le type de navigateur, pour vérifier ton abonnement.</p><p>Avec un code actif, ton planning, ton élevage, les photos des cartes et ton adresse de départ sont aussi copiés sur ce serveur, pour être partagés avec les autres téléphones qui utilisent le même code (ou un code relié à la demande des utilisateurs) et servir de copie de secours. L'éditeur ne consulte pas ces données, sauf à ta demande pour t'aider en cas de problème.</p><p><b>Clubs.</b> Si ton code fait partie d'un club, le serveur garde le planning du club (les expos choisies par la ou le responsable et ses mots), le prénom que tu choisis dans l'onglet Club et tes réponses « J'y vais / Peut-être / Pas cette fois ». Ces informations sont visibles par les membres de ton club. Ton planning personnel et ton élevage ne sont jamais partagés avec le club. Si tu actives les notifications, le serveur garde l'adresse d'envoi fournie par ton téléphone ; les messages passent par le service de notifications de ton téléphone (Google, Apple ou Mozilla). Tu peux les désactiver à tout moment dans l'onglet Club. <b>Discussion du club :</b> les messages que tu écris dans la discussion du club (générale ou sous une expo) sont gardés sur ce serveur avec ton prénom et l'heure, lisibles uniquement par les membres de ton club, puis effacés automatiquement après 1 an. Tu peux supprimer tes propres messages à tout moment ; la ou le responsable du club peut aussi supprimer un message.</p><p><b>Comptage des installations.</b> À la première ouverture, puis au plus une fois par jour, l'application envoie au serveur un identifiant aléatoire de l'appareil, la langue du téléphone, son type (Android, iPhone…), l'état de l'essai ou de l'abonnement et, si tu es arrivé par un lien publicitaire, le nom de ce lien. Aucun nom, e-mail, numéro ni position. Cela sert seulement à compter les installations.</p>
 <h4>4. Achat d'un abonnement</h4><p>Pour gérer ton abonnement, l'éditeur conserve ton nom, le code qui t'est attribué, sa date de fin et une note de paiement. Les paiements se font hors de l'application.</p>
 <h4>5. Copie de secours sur Google Drive</h4><p>Le bouton « Copie de secours » enregistre un fichier sur <b>ton propre</b> Google Drive, après ton accord dans une fenêtre Google. Catxpo n'a accès qu'aux fichiers qu'il crée lui-même ; l'éditeur n'a aucun accès à ton Drive.</p>
 <h4>6. Nous contacter</h4><p>Le formulaire de contact ouvre ta propre boîte mail. Ton adresse et ton message servent uniquement à te répondre.</p>
@@ -1438,17 +1457,84 @@ function clRsvp(club,k,s){const c=(CLUB.clubs||[]).find(x=>x.id===club);const it
   syPost("/api/club/rsvp",{club,k,s}).then(j=>{if(j.ok){delete CQ[club+"|"+k];clSave()}}).catch(()=>{})}
 const RSV=[["oui","✅","J'y vais"],["peutetre","🤔","Peut-être"],["non","❌","Pas cette fois"]];
 function clShow(it){return byKey[it.k]||Object.assign({k:it.k,d1:"",d2:"",v:"",p:"",cl:"Expo",f:""},it.s||{})}
-function planSwitch(){if(!clubOn())return"";const n=clUnseen();const t=UI.ptab==="club";
+function planSwitch(){if(!clubOn())return"";const n=clUnseen()+chUnreadAll();const t=UI.ptab==="club";
   return`<div class="seg plseg" role="group" aria-label="Quel planning ?"><button type="button" data-ptab="perso" aria-pressed="${!t}">👤 Mon planning</button><button type="button" data-ptab="club" aria-pressed="${t}">🏆 Club${n?` <span class="cnew">${n}</span>`:""}</button></div>`}
 function clubBanner(){if(!clubOn()||view!=="home")return"";const n=clUnseen();if(!n)return"";
   return`<button type="button" class="card clbanner" data-goclub="1">🏆 <b>${n} nouvelle${n>1?"s":""} expo${n>1?"s":""}</b> au planning du club <span aria-hidden="true">›</span></button>`}
 function pushSupport(){return "serviceWorker"in navigator&&"PushManager"in window&&"Notification"in window&&location.protocol==="https:"}
+// ---------- discussion du club ----------
+const CHAT_KEY="catxpo-chat";
+let CHAT=(()=>{try{return JSON.parse(localStorage.getItem(CHAT_KEY)||"{}")||{}}catch(e){return{}}})();
+let CHBUSY={},CHERR={};
+const chSave=()=>{try{localStorage.setItem(CHAT_KEY,JSON.stringify(CHAT))}catch(e){}};
+const chOf=id=>CHAT[id]||(CHAT[id]={last:0,msgs:[],seen:{},mute:false});
+function chUnread(c,topic){const d=CHAT[c.id];if(!d)return 0;const sn=d.seen||{};return d.msgs.filter(m=>!m.me&&!m.del&&(topic===undefined||m.t===topic)&&m.id>(sn[m.t]||0)).length}
+function chUnreadAll(){let n=0;for(const c of CLUB.clubs||[])n+=chUnread(c);return n}
+function chCount(c,topic){const d=CHAT[c.id];return d?d.msgs.filter(m=>m.t===topic&&!m.del).length:0}
+async function chatFetch(c,paint){if(!c||!licOn()||!licLoad().code||!navigator.onLine||CHBUSY[c.id])return;CHBUSY[c.id]=true;
+  try{const d=chOf(c.id);const j=await syPost("/api/chat/list",{club:c.id,since:d.last||0});
+    if(!j.ok){CHERR[c.id]=j.error==="nodb"?"nodb":"err";return}
+    CHERR[c.id]="";d.mute=!!j.mute;d.leader=!!j.leader;
+    const first=!d.last;let fresh=0;
+    for(const m of j.msgs||[]){const i=d.msgs.findIndex(x=>x.id===m.id);if(i>=0)d.msgs[i]=m;else{d.msgs.push(m);if(!m.me)fresh++}if(m.id>d.last)d.last=m.id}
+    for(const id of j.dels||[]){const m=d.msgs.find(x=>x.id===id);if(m&&!m.del){m.del=1;m.x=""}}
+    d.msgs.sort((a,b)=>a.id-b.id);if(d.msgs.length>600)d.msgs=d.msgs.slice(-600);
+    if(first){for(const m of d.msgs)if(m.id>(d.seen[m.t]||0))d.seen[m.t]=m.id}
+    chSave();
+    if(chatOpen(c))chPaint(c);
+    if(fresh||first){const ps=document.querySelector(".plseg");if(ps&&view==="plan")ps.outerHTML=planSwitch(),bindPlanSeg();}
+  }catch(e){CHERR[c.id]="net"}finally{CHBUSY[c.id]=false}}
+function bindPlanSeg(){document.querySelectorAll("[data-ptab]").forEach(b=>b.addEventListener("click",()=>{if(UI.ptab===b.dataset.ptab)return;UI.ptab=b.dataset.ptab;saveUI();render();if(UI.ptab==="club")clubFetch()}))}
+function chatFetchAll(){for(const c of CLUB.clubs||[])chatFetch(c)}
+const chatOpen=c=>view==="plan"&&UI.ptab==="club"&&UI.ctab==="chat"&&clubCur()&&clubCur().id===c.id;
+function chTopicTitle(c,t){if(!t)return"Discussion générale";const it=(c.items||[]).find(x=>x.k===t);const s=it?clShow(it):byKey[t];return s?`${s.cl||"Expo"}${s.v?" · "+s.v:""}${s.d1?" · "+dlong(s):""}`:"Expo"}
+function chWhen(at){const d=new Date(at),n=new Date();const hm=d.toLocaleTimeString("fr-BE",{hour:"2-digit",minute:"2-digit"});
+  if(d.toDateString()===n.toDateString())return hm;const y=new Date(n);y.setDate(n.getDate()-1);if(d.toDateString()===y.toDateString())return"hier "+hm;
+  return d.toLocaleDateString("fr-BE",{day:"numeric",month:"short"})+" "+hm}
+const chLink=t=>esc(t).replace(/(https?:\/\/[^\s<]+)/g,'<a href="$1" target="_blank" rel="noopener">$1</a>');
+function chMsgs(c,topic){const d=CHAT[c.id]||{msgs:[]};const L=d.msgs.filter(m=>m.t===topic);
+  if(!L.length)return`<p class="chempty">${topic?"Pas encore de message sur cette expo. Lance la discussion : covoiturage, hôtel, stand…":"Pas encore de message. Dis bonjour aux membres du club !"}</p>`;
+  let h="",lastDay="";for(const m of L){const day=new Date(m.at).toDateString();if(day!==lastDay){lastDay=day;h+=`<div class="chday">${esc(new Date(m.at).toLocaleDateString("fr-BE",{weekday:"long",day:"numeric",month:"long"}))}</div>`}
+    const can=!m.del&&(m.me||d.leader);
+    h+=`<div class="chm${m.me?" me":""}${m.del?" del":""}" data-mid="${m.id}"><div class="chb">${m.me?"":`<b class="chn">${esc(m.n)}</b>`}${m.del?`<i>Message supprimé</i>`:`<span class="cht">${chLink(m.x)}</span>`}<span class="chw">${chWhen(m.at)}${can?` <button type="button" class="chdel" data-chdel="${m.id}" aria-label="Supprimer ce message">🗑</button>`:""}</span></div></div>`}
+  return h}
+function chatView(c){const d=chOf(c.id);const topic=UI.ctopic||"";const er=CHERR[c.id];
+  let h="";
+  if(er==="nodb")return h+`<section class="card chat"><p class="muted">💬 La discussion du club sera disponible très bientôt.</p></section>`;
+  h+=`<section class="card chat">`;
+  if(topic)h+=`<div class="chtop"><button type="button" class="btn" data-chtopic="">← Discussion générale</button><div class="chtt"><small>Discussion sur l'expo</small><b>${esc(chTopicTitle(c,topic))}</b></div></div>`;
+  else{const tops=[...new Set(d.msgs.filter(m=>m.t&&!m.del).map(m=>m.t))].filter(t=>(c.items||[]).some(it=>it.k===t));
+    h+=`<div class="chtop"><div class="chtt"><small>${esc(c.name)}</small><b>💬 Discussion générale</b></div></div>`;
+    if(tops.length)h+=`<div class="chthreads"><small class="muted">Discussions sur les expos :</small>${tops.map(t=>{const u=chUnread(c,t);return`<button type="button" class="chip" data-chtopic="${esc(t)}">${esc(chTopicTitle(c,t).split(" · ").slice(0,2).join(" · "))} (${chCount(c,t)})${u?` <span class="cnew">${u}</span>`:""}</button>`}).join("")}</div>`}
+  h+=`<div class="chlist" id="chList" aria-live="polite">${chMsgs(c,topic)}</div>
+  <form class="chform" id="chForm"><textarea id="chText" maxlength="1000" rows="2" placeholder="${topic?"Écris sur cette expo…":"Écris un message au club…"}" aria-label="Message"></textarea><button type="submit" class="btn pri" id="chSend">Envoyer</button></form>
+  <p class="muted chfoot">${er==="net"?"Pas de connexion : les nouveaux messages arriveront dès le retour du réseau. ":""}🔔 Notifications de la discussion : <b>${d.mute?"coupées":"activées"}</b> · <button type="button" class="lnk" id="chMute">${d.mute?"Réactiver":"Couper"}</button>${d.leader?" · Tu peux supprimer les messages (🗑).":" · Tu peux supprimer tes propres messages (🗑)."} Les messages sont gardés 1 an.</p></section>`;
+  return h}
+function chPaint(c){const L=$("#chList");if(!L)return;const near=L.scrollHeight-L.scrollTop-L.clientHeight<80;L.innerHTML=chMsgs(c,UI.ctopic||"");bindChDel(c);if(near)L.scrollTop=L.scrollHeight;chMarkSeen(c)}
+function chMarkSeen(c){const d=CHAT[c.id];if(!d)return;const t=UI.ctopic||"";const mx=Math.max(0,...d.msgs.filter(m=>m.t===t).map(m=>m.id));if(mx>(d.seen[t]||0)){d.seen[t]=mx;chSave()}}
+function bindChDel(c){document.querySelectorAll("[data-chdel]").forEach(b=>b.addEventListener("click",async()=>{if(b.dataset.sure!=="1"){b.dataset.sure="1";b.textContent="Supprimer ?";return}
+  try{const j=await syPost("/api/chat/del",{club:c.id,id:+b.dataset.chdel});if(!j.ok){toast(j.msg||"Pas possible pour l'instant");return}const m=CHAT[c.id].msgs.find(x=>x.id===+b.dataset.chdel);if(m){m.del=1;m.x=""}chSave();chPaint(c);toast("Message supprimé")}catch(e){toast("Pas de connexion internet")}}))}
+function bindChat(sc){const c=clubCur();if(!c)return;
+  sc.querySelectorAll("[data-ctab]").forEach(b=>b.addEventListener("click",()=>{UI.ctab=b.dataset.ctab;if(UI.ctab!=="chat")UI.ctopic="";saveUI();render();if(UI.ctab==="chat")chatFetch(c)}));
+  sc.querySelectorAll("[data-chtopic]").forEach(b=>b.addEventListener("click",()=>{UI.ctab="chat";UI.ctopic=b.dataset.chtopic;saveUI();render();$("#main").scrollTop=0;chatFetch(c)}));
+  if(UI.ctab!=="chat")return;
+  const L=$("#chList");if(L){L.scrollTop=L.scrollHeight;chMarkSeen(c)}bindChDel(c);
+  const ps=document.querySelector(".plseg");if(ps){ps.outerHTML=planSwitch();bindPlanSeg()}
+  const f=$("#chForm");if(f)f.addEventListener("submit",async e=>{e.preventDefault();const ta=$("#chText"),txt=ta.value.trim();if(!txt){ta.focus();return}const bt=$("#chSend");bt.disabled=true;
+    try{const t=UI.ctopic||"";const j=await syPost("/api/chat/send",{club:c.id,topic:t,text:txt,title:t?chTopicTitle(c,t).split(" · ").slice(0,2).join(" · "):""});
+      if(!j.ok){toast(j.msg||"Message pas envoyé");return}ta.value="";const d=chOf(c.id);if(!d.msgs.some(m=>m.id===j.msg.id))d.msgs.push(j.msg);d.msgs.sort((a,b)=>a.id-b.id);chSave();chPaint(c);const LL=$("#chList");if(LL)LL.scrollTop=LL.scrollHeight;ta.focus();setTimeout(()=>chatFetch(c),600)}
+    catch(er){toast("Pas de connexion internet : message pas envoyé")}finally{bt.disabled=false}});
+  const mu=$("#chMute");if(mu)mu.addEventListener("click",async()=>{const d=chOf(c.id);try{const j=await syPost("/api/chat/mute",{club:c.id,mute:!d.mute});if(j.ok){d.mute=!!j.mute;chSave();render();toast(d.mute?"Notifications de la discussion coupées":"Notifications de la discussion réactivées")}}catch(e){toast("Pas de connexion internet")}});
+}
+function chatSeg(c){const u=chUnread(c);const t=UI.ctab==="chat";
+  return`<div class="seg chseg" role="group" aria-label="Planning ou discussion du club"><button type="button" data-ctab="plan" aria-pressed="${!t}">📅 Planning du club</button><button type="button" data-ctab="chat" aria-pressed="${t}">💬 Discussion${u?` <span class="cnew">${u}</span>`:""}</button></div>`}
 function clubView(){const c=clubCur();if(!c)return"";const L=CLUB.clubs;const lg=clLogo(c);const items=clItems(c);const S=CSEEN&&CSEEN[c.id]||{};
   CLNEW=new Set(items.filter(it=>!S[it.k]).map(it=>it.k));
   let h=L.length>1?`<div class="seg" role="group" aria-label="Quel club ?">${L.map(x=>`<button type="button" data-pclub="${x.id}" aria-pressed="${x.id===c.id}">${esc(x.name)}</button>`).join("")}</div>`:"";
   h+=`<section class="card clhead">${lg?`<img class="cllogo" src="${esc(lg)}" alt="Logo du club">`:`<div class="cllogo clnologo" aria-hidden="true">🏆</div>`}<div class="clt"><h2>${esc(c.name)}</h2><p class="muted">${c.n} membre${c.n>1?"s":""} · ${c.leader?"tu es responsable du club":"planning partagé par le club"}</p></div></section>`;
   if(CLUB.generic)h+=`<section class="card clnick"><h3>Comment t'appelles-tu ?</h3><p class="muted">Ton prénom s'affiche pour les membres du club à côté de tes réponses.</p><form class="origrow" id="clNickF"><input id="clNick" class="tinput" maxlength="40" placeholder="Ton prénom" value=""><button type="submit" class="btn pri">Enregistrer</button></form></section>`;
   if(c.leader)h+=`<details class="card cledit"><summary><b>✏️ Nom et logo du club</b></summary><form id="clProfF" class="clform"><label class="muted" for="clName">Nom du club</label><input id="clName" class="tinput" maxlength="60" value="${esc(c.name)}"><label class="muted" for="clLogo">Logo (photo ou image)</label><input id="clLogo" type="file" accept="image/*"><div class="clrow"><button type="submit" class="btn pri">Enregistrer</button>${lg?`<button type="button" class="btn" id="clLogoDel">Retirer le logo</button>`:""}</div><p class="muted" id="clProfMsg" role="status"></p></form></details>`;
+  h+=chatSeg(c);if(UI.ctab==="chat")return h+chatView(c);
   if(!items.length)h+=`<div class="empty"><p style="margin:0 0 6px"><b>Aucune expo au planning du club pour l'instant.</b></p><p style="margin:0">${c.leader?"Ouvre une expo dans le Calendrier, puis touche « Ajouter au planning du club ». Les membres la recevront automatiquement.":"Quand la ou le responsable du club ajoutera une expo, elle apparaîtra ici automatiquement."}</p></div>`;
   for(const it of items){const s=clShow(it);const d=s.d1?dshort(s):{b:"?",s:""};const mine=(it.rsvp.find(r=>r.me)||{}).s||"";const inP=PLAN[it.k]&&PLAN[it.k].status;
     const cnt=RSV.map(([v,e])=>[v,e,it.rsvp.filter(r=>r.s===v)]);const tot=it.rsvp.length;
@@ -1456,7 +1542,7 @@ function clubView(){const c=clubCur();if(!c)return"";const L=CLUB.clubs;const lg
       ${it.note?`<p class="clnote">💬 ${esc(it.note)}${it.by?` <span class="muted">— ${esc(it.by)}</span>`:""}</p>`:""}
       <div class="rsvp" role="group" aria-label="Est-ce que tu y vas ?">${RSV.map(([v,e,t])=>`<button type="button" data-rsvp="${v}" data-club="${c.id}" data-ik="${esc(it.k)}" aria-pressed="${mine===v}">${e} ${t}</button>`).join("")}</div>
       <div class="clwho">${tot?cnt.filter(x=>x[2].length).map(([v,e,l,t])=>`<p><b>${e} ${RSV.find(r=>r[0]===v)[2]} (${l.length})</b> : ${l.map(r=>r.me?"<i>moi</i>":esc(r.n)).join(", ")}</p>`).join(""):`<p class="muted">Personne n'a encore répondu.</p>`}${(()=>{const done=new Set(it.rsvp.map(r=>r.i));const L=(c.people||[]).filter(pp=>!done.has(pp.i)&&!(pp.me&&mine));return L.length?`<p class="muted">Pas encore répondu : ${L.map(pp=>pp.me?"<i>moi</i>":esc(pp.n)).join(", ")}</p>`:""})()}</div>
-      <div class="clrow">${byKey[it.k]?`<button type="button" class="btn" data-clmine="${esc(it.k)}"${inP?" disabled":""}>${inP?"✓ Dans mon planning":"➕ Mon planning"}</button>`:(s.u?`<a class="btn" href="${esc(s.u)}" target="_blank" rel="noopener">Fiche officielle ↗</a>`:"")}${c.leader?`<button type="button" class="btn" data-clnote="${esc(it.k)}" aria-expanded="false">💬 Un mot</button><button type="button" class="btn clrm" data-clrm="${esc(it.k)}" data-club="${c.id}">Retirer du club</button>`:""}</div>
+      <div class="clrow">${byKey[it.k]?`<button type="button" class="btn" data-clmine="${esc(it.k)}"${inP?" disabled":""}>${inP?"✓ Dans mon planning":"➕ Mon planning"}</button>`:(s.u?`<a class="btn" href="${esc(s.u)}" target="_blank" rel="noopener">Fiche officielle ↗</a>`:"")}<button type="button" class="btn" data-chtopic="${esc(it.k)}">🗨️ Discussion${chCount(c,it.k)?` (${chCount(c,it.k)})`:""}${chUnread(c,it.k)?` <span class="cnew">${chUnread(c,it.k)}</span>`:""}</button>${c.leader?`<button type="button" class="btn" data-clnote="${esc(it.k)}" aria-expanded="false">💬 Un mot</button><button type="button" class="btn clrm" data-clrm="${esc(it.k)}" data-club="${c.id}">Retirer du club</button>`:""}</div>
       ${c.leader?`<form class="clnoteF" data-noteform="${esc(it.k)}" hidden><textarea maxlength="600" placeholder="Ex. On partage le stand, rendez-vous à 8 h">${esc(it.note||"")}</textarea><label class="muted"><input type="checkbox" checked> Prévenir les membres</label><button type="submit" class="btn pri">Enregistrer le mot</button></form>`:""}</article>`}
   h+=`<section class="card clpush"><h3>🔔 Notifications</h3>${!pushSupport()?`<p class="muted">${/iPhone|iPad|Macintosh/.test(navigator.userAgent)&&!("PushManager"in window)?"Sur iPhone, installe d'abord Catxpo sur l'écran d'accueil (bouton Partager, puis « Sur l'écran d'accueil »), ouvre-le depuis là, puis reviens ici pour activer les notifications.":"Ce téléphone ou ce navigateur ne permet pas les notifications. Le planning du club se met quand même à jour à chaque ouverture de Catxpo."}</p>`:PUSHON?`<p class="muted">Activées sur ce téléphone : tu es prévenu dès qu'une expo est ajoutée au planning du club.</p><button type="button" class="btn" id="pushOff">Désactiver</button>`:`<p class="muted">Reçois une notification sur ce téléphone dès qu'une expo est ajoutée au planning du club.</p><button type="button" class="btn pri" id="pushOn">Activer les notifications</button>`}<p class="muted" id="pushMsg" role="status"></p></section>`;
   h+=(c.people||[]).length?`<details class="card clmembers"><summary><b>👥 Les ${c.people.length} membres du club</b></summary><ul>${c.people.map(pp=>`<li>${pp.me?`<b>${esc(pp.n)}</b> (moi)`:esc(pp.n)}${pp.lead?" · <span class=\"cnew\">responsable</span>":""}</li>`).join("")}</ul></details>`:"";
@@ -1494,6 +1580,7 @@ function bindClub(sc){
   sc.querySelectorAll("[data-goclub]").forEach(b=>b.addEventListener("click",()=>{view="plan";UI.ptab="club";saveUI();render();$("#main").scrollTop=0}));
   if(view!=="plan"||UI.ptab!=="club"||!clubOn())return;
   setTimeout(clMarkSeen,800);
+  bindChat(sc);
   sc.querySelectorAll("[data-pclub]").forEach(b=>b.addEventListener("click",()=>{UI.pclub=b.dataset.pclub;saveUI();render()}));
   sc.querySelectorAll(".clopen[data-ik]").forEach(b=>b.addEventListener("click",()=>openSheet(b.dataset.ik)));
   sc.querySelectorAll(".clitem [data-rsvp]").forEach(b=>b.addEventListener("click",()=>clRsvp(b.dataset.club,b.dataset.ik,b.dataset.rsvp)));
@@ -1511,10 +1598,12 @@ function bindClub(sc){
     const ld=$("#clLogoDel");if(ld)ld.addEventListener("click",async()=>{const c=clubCur();try{const j=await syPost("/api/club/profile",{club:c.id,logo:""});if(j.ok){c.lv=(c.lv||0)+1;try{localStorage.setItem("catxpo-clublogo-"+c.id,JSON.stringify({lv:c.lv,data:""}))}catch(_){}clSave();render()}}catch(_){toast("Pas de connexion internet")}})}
   const on=$("#pushOn");if(on)on.addEventListener("click",pushEnable);const off=$("#pushOff");if(off)off.addEventListener("click",pushDisable);
 }
-(function(){const q=new URLSearchParams(location.search);if(q.get("v")==="club"){view="plan";UI.ptab="club";if(q.get("c"))UI.pclub=q.get("c");window.__noSplash=true;try{history.replaceState(null,"",location.pathname)}catch(e){}}})();
-if("serviceWorker"in navigator)navigator.serviceWorker.addEventListener("message",e=>{const d=e.data||{};if(d.type==="club"){view="plan";UI.ptab="club";if(d.club)UI.pclub=d.club;saveUI();const sp=document.getElementById("splash");if(sp){sp.remove();document.documentElement.classList.remove("splashing")}render();clubFetch()}});
+(function(){const q=new URLSearchParams(location.search);if(q.get("v")==="club"){view="plan";UI.ptab="club";if(q.get("c"))UI.pclub=q.get("c");if(q.has("chat")){UI.ctab="chat";UI.ctopic=q.get("chat")||""}window.__noSplash=true;try{history.replaceState(null,"",location.pathname)}catch(e){}}})();
+if("serviceWorker"in navigator)navigator.serviceWorker.addEventListener("message",e=>{const d=e.data||{};if(d.type==="club"){view="plan";UI.ptab="club";if(d.club)UI.pclub=d.club;if(typeof d.chat==="string"){UI.ctab="chat";UI.ctopic=d.chat}saveUI();const sp=document.getElementById("splash");if(sp){sp.remove();document.documentElement.classList.remove("splashing")}render();clubFetch()}});
 setTimeout(()=>{clubFetch();pushState()},1200);
-setInterval(()=>{if(document.visibilityState==="visible")clubFetch()},CLUB_POLL);
+setInterval(()=>{if(document.visibilityState==="visible"){clubFetch();chatFetchAll()}},CLUB_POLL);
+setInterval(()=>{const c=clubCur();if(document.visibilityState==="visible"&&clubOn()&&c&&chatOpen(c))chatFetch(c)},10000);
+setTimeout(()=>{if(clubOn())chatFetchAll()},2500);
 document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")clubFetch()});
 addEventListener("online",()=>clubFetch());
 window.__syReady=true;
