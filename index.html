@@ -248,6 +248,7 @@ body.standalone .drive-only{display:none!important}
 .cat h3{font-size:.98rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.cat .sub{color:var(--muted);font-size:.84rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .c-p{background:color-mix(in srgb,var(--t-elev) 15%,var(--surface));color:var(--t-elev)}
 
+.tica{background:color-mix(in srgb,#e8a400 9%,var(--surface));border:1px solid color-mix(in srgb,#e8a400 45%,transparent);border-radius:12px;padding:10px 12px;display:flex;flex-direction:column;gap:6px}.tica .th{display:flex;justify-content:space-between;align-items:baseline;font-weight:700;font-size:.95rem}.tica .th .muted{font-weight:400;font-size:.78rem}.tica p{margin:0;font-size:.85rem}.tica .tn{font-weight:700;font-size:.95rem;display:flex;flex-direction:column}.tica .tn span{font-weight:400;font-size:.8rem;opacity:.75}.tica .tp{font-size:.9rem}.tica .tp b{font-size:1.6rem;color:#b06f00;margin-right:4px}.tica .trs{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.tica .tr{background:var(--surface);border-radius:10px;padding:6px;text-align:center;display:flex;flex-direction:column;min-width:0}.tica .tr b{font-size:1.05rem}.tica .tr span{font-size:.72rem;line-height:1.15;overflow-wrap:anywhere}.tica .tr small{font-size:.68rem;opacity:.7}.tica .tx{display:flex;flex-direction:column;gap:4px;font-size:.82rem}.tica .te{display:flex;flex-direction:column;border-top:1px dashed color-mix(in srgb,#e8a400 40%,transparent);padding-top:4px}.tica .tf{font-size:.72rem!important;opacity:.7}.tica .tb{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:.85rem}.tica .lnk{background:none;border:0;padding:0;color:inherit;text-decoration:underline;font:inherit;cursor:pointer;opacity:.8}.tica .tc{display:flex;flex-direction:column;align-items:flex-start;text-align:left;width:100%;background:var(--surface);border:1px solid color-mix(in srgb,#e8a400 40%,transparent);border-radius:10px;padding:8px;margin-top:4px;color:inherit;font:inherit;cursor:pointer}.tica .tc span{font-size:.78rem;opacity:.75}
 .idcard{display:flex;flex-direction:column;gap:8px;background:color-mix(in srgb,var(--t-elev) 8%,var(--surface));border:1px dashed color-mix(in srgb,var(--t-elev) 45%,transparent);border-radius:12px;padding:10px}
 .idcard img{width:100%;max-height:220px;object-fit:contain;border-radius:8px;background:var(--surface2);cursor:zoom-in}
 .idcard .row2{display:flex;gap:8px;flex-wrap:wrap}.idcard .row2 .btn{flex:1 1 140px;padding:9px 10px}
@@ -318,7 +319,7 @@ const DOW=["lun","mar","mer","jeu","ven","sam","dim"];
 const pd=s=>{const[y,m,d]=s.split("-").map(Number);return new Date(y,m-1,d)};
 const iso=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
 const TODAY=iso(new Date());
-const APP_VERSION="12.31",APP_UPDATED="22/12/2026";
+const APP_VERSION="12.32",APP_UPDATED="26/12/2026";
 const FIVE=["Belgique","France","Pays-Bas","Allemagne","Angleterre"];const STD4=["Belgique","France","Allemagne","Pays-Bas"];
 const isStd=()=>UI.mode==="std";const MYC=()=>isStd()?STD4:FIVE;const myLbl=()=>isStd()?"Mes 4 pays":"Mes 5 pays";
 const NAME={"Pays-Bas":"Hollande"};
@@ -370,7 +371,7 @@ try{PLAN=JSON.parse(localStorage.getItem("polyexpo-plan")||"{}")||{}}catch(e){PL
 function normElev(o){const e={nom:"",affixe:"",tica:"",ville:"",site:"",cats:[]};if(!o||typeof o!=="object")return e;
   for(const k of ["nom","affixe","tica","ville","site"])if(typeof o[k]==="string")e[k]=o[k].slice(0,300);
   if(Array.isArray(o.cats))e.cats=o.cats.filter(c=>c&&typeof c==="object").slice(0,200).map(c=>{const x={id:String(c.id||Math.random().toString(36).slice(2,10)).slice(0,40)};
-    for(const k of ["nom","sexe","naiss","couleur","reg","puce","statut","notes"])x[k]=typeof c[k]==="string"?c[k].slice(0,2000):"";x.pt=["std","pa","pr","pp","p"].includes(c.pt)?c.pt:(c.poly?"p":"std");x.poly=x.pt!=="std";x.photo=!!c.photo;return x});
+    for(const k of ["nom","sexe","naiss","couleur","reg","puce","statut","notes","tica"])x[k]=typeof c[k]==="string"?c[k].slice(0,2000):"";x.pt=["std","pa","pr","pp","p"].includes(c.pt)?c.pt:(c.poly?"p":"std");x.poly=x.pt!=="std";x.photo=!!c.photo;return x});
   return e}
 let ELEV=normElev(null);try{ELEV=normElev(JSON.parse(localStorage.getItem("polyexpo-elevage")||"null"))}catch(e){}
 let writing=Promise.resolve();
@@ -719,7 +720,7 @@ function openCat(id){
     <p class="muted" id="cImgNo" style="margin:0;font-size:.85rem">Prends la carte en photo ou choisis une image déjà sur l'appareil.</p>
     <div class="row2"><label class="btn" style="cursor:pointer;flex-direction:row;color:var(--fg);font-size:.9rem"><svg viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg><span id="cImgBtn">Ajouter une photo</span><input type="file" id="cFile" accept="image/*" hidden></label>
     <button type="button" class="btn" id="cImgDel" style="color:var(--no)" hidden>Retirer la photo</button></div></div>
-  <label class="full">Notes (titres, vaccins, caractère…)<textarea id="cNotes">${esc(c.notes)}</textarea></label></div>
+  <label class="full">Notes (titres, vaccins, caractère…)<textarea id="cNotes">${esc(c.notes)}</textarea></label>${isNew?"":`<div class="full tica" id="cTica" style="grid-column:1/-1"></div>`}</div>
   <div class="actions"><button type="button" class="btn elev" id="cSave">Enregistrer</button>${isNew?`<button type="button" class="btn" id="cCancel">Annuler</button>`:`<button type="button" class="btn" id="cDel" style="color:var(--no)">Supprimer</button>`}</div></div></div>`;
   sc.hidden=false;openK=null;
   $("#cRace").addEventListener("change",e=>{const mc=e.target.value==="Maine Coon";$("#cPtBox").hidden=!mc;if(!mc){const st=document.querySelector('input[name="cPt"][value="std"]');if(st)st.checked=true}});
@@ -728,10 +729,11 @@ function openCat(id){
   $("#cImg").addEventListener("click",()=>photo&&viewPhoto(photo));
   $("#cFile").addEventListener("change",async e=>{const f=e.target.files&&e.target.files[0];if(!f)return;try{photo=await shrinkImage(f);photoChanged=true;showPh()}catch(er){toast("Cette image ne peut pas être lue")}});
   $("#cImgDel").addEventListener("click",()=>{photo=null;photoChanged=true;showPh()});
+  let tica=c.tica||"";if(!isNew)ticaBox(c,()=>tica,v=>{tica=v;const x=ELEV.cats.find(y=>y.id===c.id);if(x){x.tica=v;saveElev()}});
   $("#close").addEventListener("click",closeSheet);
   const cc=$("#cCancel");if(cc)cc.addEventListener("click",closeSheet);
   $("#cSave").addEventListener("click",()=>{
-    const v={id:c.id,nom:$("#cNom").value.trim(),sexe:$("#cSexe").value,naiss:$("#cNaiss").value,couleur:$("#cCoul").value.trim(),statut:$("#cStat").value,reg:$("#cReg").value.trim(),puce:$("#cPuce").value.trim(),race:$("#cRace").value,pt:$("#cPtBox").hidden?"std":(document.querySelector('input[name="cPt"]:checked')||{value:c.pt||"std"}).value,notes:$("#cNotes").value};
+    const v={id:c.id,nom:$("#cNom").value.trim(),sexe:$("#cSexe").value,naiss:$("#cNaiss").value,couleur:$("#cCoul").value.trim(),statut:$("#cStat").value,reg:$("#cReg").value.trim(),puce:$("#cPuce").value.trim(),race:$("#cRace").value,pt:$("#cPtBox").hidden?"std":(document.querySelector('input[name="cPt"]:checked')||{value:c.pt||"std"}).value,notes:$("#cNotes").value,tica};
     v.poly=v.pt!=="std";
     if(!v.nom){toast("Donne un nom au chat");$("#cNom").focus();return}
     v.photo=!!photo;if(photoChanged){if(photo)photoPut(c.id,photo);else photoDel(c.id)}
@@ -739,6 +741,50 @@ function openCat(id){
     saveElev();closeSheet();render();toast(isNew?`${v.nom} ajouté à l'élevage`:"Fiche enregistrée")});
   const d=$("#cDel");if(d)d.addEventListener("click",()=>{if(!confirm(`Supprimer la fiche de ${c.nom||"ce chat"} ?`))return;ELEV.cats=ELEV.cats.filter(x=>x.id!==c.id);photoDel(c.id);saveElev();closeSheet();render();toast("Fiche supprimée")});
   setTimeout(()=>{const c=$("#close");if(c)c.focus({preventScroll:true})},50);
+}
+
+// ---------- classement TICA estimé (via le serveur Catxpo) ----------
+const TICA_BR={"AB":"Abyssin","ABT":"American Bobtail","ABS":"American Bobtail poil court","AC":"American Curl","ACL":"American Curl poil long","AS":"American Shorthair","AW":"American Wirehair","AUM":"Mist australien","BA":"Balinais","BG":"Bengal","BGL":"Bengal poil long","BI":"Sacré de Birmanie","BO":"Bombay","BL":"British Longhair","BS":"British Shorthair","BU":"Burmese","BM":"Burmilla","BML":"Burmilla poil long","CX":"Chartreux","CU":"Chausie","CB":"Cherubim","CR":"Cornish Rex","CY":"Cymric","CYT":"Cymric à queue","DR":"Devon Rex","DSK":"Donskoy","EM":"Mau égyptien","ES":"Exotic Shorthair","HB":"Havana","HG":"Highlander","HGS":"Highlander poil court","HI":"Himalayen","JB":"Bobtail japonais","JBL":"Bobtail japonais poil long","KM":"Khao Manee","KT":"Korat","KB":"Bobtail des Kouriles","KBL":"Bobtail des Kouriles poil long","LPS":"LaPerm poil court","LP":"LaPerm","LY":"Lykoi","MC":"Maine Coon","MCP":"Maine Coon polydactyle","MX":"Manx","MXT":"Manx à queue","MNT":"Minuet","MNL":"Minuet poil long","MTT":"Minuet Tall","MTL":"Minuet Tall poil long","MK":"Munchkin","MKL":"Munchkin poil long","NB":"Nebelung","NF":"Norvégien","OC":"Ocicat","OL":"Oriental poil long","OS":"Oriental poil court","PS":"Persan","PD":"Peterbald","PB":"Pixiebob","PBL":"Pixiebob poil long","RD":"Ragdoll","RB":"Bleu russe","SV":"Savannah","SF":"Scottish Fold","SFL":"Scottish Fold poil long","SCS":"Scottish Straight","SCL":"Scottish Straight poil long","SR":"Selkirk Rex","SRL":"Selkirk Rex poil long","SI":"Siamois","SB":"Sibérien","SG":"Singapura","SN":"Snowshoe","SO":"Somali","SX":"Sphynx","TR":"Tennessee Rex","TRS":"Tennessee Rex poil court","TH":"Thaï","TO":"Tonkinois","TG":"Toyger","TA":"Angora turc","TV":"Turc de Van","HL":"Chat de maison poil long","HS":"Chat de maison poil court","SE":"Serengeti","APL":"Aphrodite poil long","APS":"Aphrodite poil court","MS":"Minskin","TB":"Toybob","TBL":"Toybob poil long","NL":"Asian poil long","NS":"Asian poil court","RG":"Ragamuffin","USH":"Européen","UBU":"Burmese européen","GER":"Rex allemand","SK":"Sokoké","TF":"Tiffany","YC":"York Chocolate","CO":"Copper","SA":"Safari","OA":"Ojos Azules","MD":"Mandalay","CE":"Ceylan","CHY":"Chantilly","SP":"California Spangled","BR":"Bristol","CH":"Arlequin chinois","RF":"Ruffle","OAL":"Ojos Azules poil long","VW":"Vienna Woods"};
+const TICA_CL={KIT:"Chaton",CAT:"Adulte",ALT:"Neutre",HHK:"Chaton de maison",HHP:"Chat de maison"};
+const TICA_RG={"AE":"Asie Est","AW":"Asie Ouest","AA":"Asie","EN":"Europe Nord","ES":"Europe Sud","EW":"Europe Ouest","GL":"Grands Lacs (USA)","MA":"Mid-Atlantic (USA)","MP":"Mid-Pacific (USA)","NE":"Nord-Est (USA)","NW":"Nord-Ouest (USA)","SA":"Amérique du Sud","SC":"Centre-Sud (USA)","SE":"Sud-Est (USA)","SW":"Sud-Ouest (USA)","IN":"International"};
+function ticaCache(h,v){try{const o=JSON.parse(localStorage.getItem("catxpo-tica")||"{}");if(v===undefined)return o[h];o[h]=v;localStorage.setItem("catxpo-tica",JSON.stringify(o))}catch(e){}}
+function ticaBox(c,get,set){
+  const box=$("#cTica");if(!box)return;
+  const L=licOn()?licLoad():{};
+  const head=`<div class="th"><span>🏆 Classement TICA</span><span class="muted">estimé</span></div>`;
+  const ord=n=>n===1?"1er":n+"e";
+  const rk=(lab,r)=>`<div class="tr"><b>${ord(r[0])}${r[1]?` <small>ex æquo</small>`:""}</b><span>${esc(lab)}</span><small>sur ${r[2]}</small></div>`;
+  const fdt=d=>{const x=new Date(d);return isNaN(x)?"":x.toLocaleDateString("fr-BE",{day:"numeric",month:"short",year:"numeric"})};
+  const show=j=>{
+    const ss=+j.season,sn=`${ss-1}-${ss}`;
+    let h=head+`<div class="tn">${esc(j.name)}<span>${j.breed?esc(TICA_BR[j.breed]||j.breed)+" · ":""}${esc(TICA_CL[j.cls]||j.cls)} · saison ${sn}</span></div>`;
+    h+=`<div class="tp"><b>${j.score}</b> points</div><div class="trs" style="grid-template-columns:repeat(${j.ranks.breed?3:2},1fr)">${rk("Mondial",j.ranks.intl)}${rk(TICA_RG[j.region]||("Région "+j.region),j.ranks.region)}${j.ranks.breed?rk(TICA_BR[j.breed]||j.breed,j.ranks.breed):""}</div>`;
+    if(j.shows&&j.shows.length){h+=`<div class="tx"><b>Expos comptées</b>`;for(const sh of j.shows){const aw=j.awards.filter(a=>a.show===sh.id);h+=`<div class="te"><span>${esc(sh.d2&&sh.d2!==sh.d1&&sh.d1.slice(0,7)===sh.d2.slice(0,7)?(+sh.d1.slice(8))+"-"+fdt(sh.d2):fdt(sh.d1)+(sh.d2&&sh.d2!==sh.d1?" – "+fdt(sh.d2):""))} · ${esc(sh.club)}${sh.loc?", "+esc(sh.loc.replace(/, Belgium$/," (Belgique)").replace(/, France$/," (France)").replace(/, Netherlands$/," (Pays-Bas)").replace(/, Germany$/," (Allemagne)")):""}</span><span>${aw.map(a=>`finale ${ord(a.rank)} sur ${a.count} : <b>${a.score} pts</b>`).join(" · ")}</span></div>`}h+=`</div>`}
+    h+=`<p class="tf">Estimation calculée par ticamembers.org à partir des rapports d'expo${j.modified?`, mise à jour le ${esc(fdt(j.modified))}`:""} — ce n'est pas le classement officiel de la TICA.</p><div class="tb"><a href="${esc(j.url)}" target="_blank" rel="noopener">Voir sur le site TICA</a><button type="button" class="lnk" id="tUnlink">Changer de chat</button></div>`;
+    box.innerHTML=h;$("#tUnlink").addEventListener("click",()=>{set("");ask()});
+  };
+  const load=async()=>{
+    const [cls,hd]=get().split(":");const old=ticaCache(hd);
+    if(old)show(old);else box.innerHTML=head+`<p class="muted">Chargement du classement…</p>`;
+    try{const j=await syPost("/api/tica",{h:hd,c:cls});
+      if(j.ok&&!j.notfound){ticaCache(hd,j);show(j)}
+      else if(j.notfound)box.innerHTML=head+`<p class="muted">Ce chat n'a pas encore de points cette saison (il apparaîtra après sa première expo TICA).</p><button type="button" class="lnk" id="tUnlink">Changer de chat</button>`,$("#tUnlink").addEventListener("click",()=>{set("");ask()});
+      else if(!old)box.innerHTML=head+`<p class="muted">Classement indisponible pour le moment.</p>`;
+    }catch(e){if(!old)box.innerHTML=head+`<p class="muted">Pas de connexion : classement indisponible.</p>`}
+  };
+  const ask=()=>{
+    box.innerHTML=head+`<p class="muted">Relie ce chat à sa fiche du classement TICA de la saison : ses points et ses places s'afficheront ici.</p><button type="button" class="btn" id="tFind">🔍 Chercher ${esc(c.nom||"ce chat")} dans le classement</button><div id="tRes"></div>`;
+    $("#tFind").addEventListener("click",async()=>{
+      const q=($("#cNom")&&$("#cNom").value.trim())||c.nom||"";const r=$("#tRes");r.innerHTML=`<p class="muted">Recherche…</p>`;
+      try{const j=await syPost("/api/tica",{q,breed:(($("#cRace")&&$("#cRace").value)||c.race)==="Maine Coon"?"MC,MCP":""});
+        if(!j.ok){r.innerHTML=`<p class="muted">Recherche impossible pour le moment.</p>`;return}
+        if(!j.results.length){r.innerHTML=`<p class="muted">Aucun chat « ${esc(q)} » dans le classement de cette saison. Il y apparaîtra après sa première expo TICA.</p>`;return}
+        r.innerHTML=`<p class="muted" style="margin:8px 0 4px">Touche le bon chat :</p>`+j.results.map((x,i)=>`<button type="button" class="tc" data-ti="${i}"><b>${esc(x.name)}</b><span>${x.breed?esc(TICA_BR[x.breed]||x.breed)+" · ":""}${esc(TICA_CL[x.cls]||x.cls)} · ${esc(TICA_RG[x.region]||x.region)} · ${x.score} pts</span></button>`).join("");
+        r.querySelectorAll("[data-ti]").forEach(b=>b.addEventListener("click",()=>{const x=j.results[+b.dataset.ti];set(x.cls+":"+x.handle);load();toast("Classement TICA relié")}));
+      }catch(e){r.innerHTML=`<p class="muted">Pas de connexion : réessaie plus tard.</p>`}});
+  };
+  if(!L.code){box.innerHTML=head+`<p class="muted">Le classement TICA s'affiche avec un code Catxpo actif.</p>`;return}
+  get()?load():ask();
 }
 
 // ---------- detail sheet ----------
