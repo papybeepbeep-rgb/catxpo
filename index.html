@@ -330,6 +330,10 @@ html,body{margin:0}.app{height:100vh;height:100dvh}input,select,textarea{font-si
 .chform textarea:focus{border-color:var(--t-elev);outline:none}
 .chform .btn{flex:0 0 auto}
 .chfoot{font-size:.78rem;margin:0}.chfoot .lnk{background:none;border:0;padding:0;font:inherit;color:inherit;text-decoration:underline;cursor:pointer}
+.chback{margin:0 0 12px}
+.chbig{display:flex;align-items:center;gap:12px;width:100%;margin:0 0 14px;padding:14px 16px;border-radius:16px;border:0;cursor:pointer;font:inherit;text-align:left;color:#fff;background:linear-gradient(100deg,var(--t-elev),color-mix(in srgb,var(--t-elev) 70%,#b14a05));box-shadow:0 4px 14px color-mix(in srgb,var(--t-elev) 35%,transparent)}
+.chbig .chbi{font-size:1.9rem;line-height:1}.chbig .chbt{display:flex;flex-direction:column;flex:1;min-width:0}.chbig .chbt b{font-size:1.15rem}.chbig .chbt small{font-size:.82rem;opacity:.92}
+.chbig .cnew{background:#fff;color:#b14a05}.chbig .chba{font-size:1.6rem;opacity:.9}
 </style>
 </head>
 <body>
@@ -370,7 +374,7 @@ const DOW=["lun","mar","mer","jeu","ven","sam","dim"];
 const pd=s=>{const[y,m,d]=s.split("-").map(Number);return new Date(y,m-1,d)};
 const iso=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
 const TODAY=iso(new Date());
-const APP_VERSION="12.38",APP_UPDATED="26/12/2026";
+const APP_VERSION="12.39",APP_UPDATED="26/12/2026";
 const FIVE=["Belgique","France","Pays-Bas","Allemagne","Angleterre"];const STD4=["Belgique","France","Allemagne","Pays-Bas"];
 const isStd=()=>UI.mode==="std";const MYC=()=>isStd()?STD4:FIVE;const myLbl=()=>isStd()?"Mes 4 pays":"Mes 5 pays";
 const NAME={"Pays-Bas":"Hollande"};
@@ -1526,8 +1530,9 @@ function bindChat(sc){const c=clubCur();if(!c)return;
     catch(er){toast("Pas de connexion internet : message pas envoyé")}finally{bt.disabled=false}});
   const mu=$("#chMute");if(mu)mu.addEventListener("click",async()=>{const d=chOf(c.id);try{const j=await syPost("/api/chat/mute",{club:c.id,mute:!d.mute});if(j.ok){d.mute=!!j.mute;chSave();render();toast(d.mute?"Notifications de la discussion coupées":"Notifications de la discussion réactivées")}}catch(e){toast("Pas de connexion internet")}});
 }
-function chatSeg(c){const u=chUnread(c);const t=UI.ctab==="chat";
-  return`<div class="seg chseg" role="group" aria-label="Planning ou discussion du club"><button type="button" data-ctab="plan" aria-pressed="${!t}">📅 Planning du club</button><button type="button" data-ctab="chat" aria-pressed="${t}">💬 Discussion${u?` <span class="cnew">${u}</span>`:""}</button></div>`}
+function chatSeg(c){const u=chUnread(c);
+  if(UI.ctab==="chat")return`<button type="button" class="btn chback" data-ctab="plan">← Retour au planning du club</button>`;
+  return`<button type="button" class="chbig" data-ctab="chat"><span class="chbi" aria-hidden="true">💬</span><span class="chbt"><b>Discussion générale</b><small>Parle avec tous les membres du club</small></span>${u?`<span class="cnew">${u}</span>`:""}<span class="chba" aria-hidden="true">›</span></button>`}
 function clubView(){const c=clubCur();if(!c)return"";const L=CLUB.clubs;const lg=clLogo(c);const items=clItems(c);const S=CSEEN&&CSEEN[c.id]||{};
   CLNEW=new Set(items.filter(it=>!S[it.k]).map(it=>it.k));
   let h=L.length>1?`<div class="seg" role="group" aria-label="Quel club ?">${L.map(x=>`<button type="button" data-pclub="${x.id}" aria-pressed="${x.id===c.id}">${esc(x.name)}</button>`).join("")}</div>`:"";
