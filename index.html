@@ -288,6 +288,20 @@ html,body{margin:0}.app{height:100vh;height:100dvh}input,select,textarea{font-si
 .idcard2 .idsx{margin-left:6px;font-size:1.05rem;color:var(--ca)}
 .idcard2 .idl .k{color:color-mix(in srgb,var(--ca) 75%,var(--muted));font-weight:600}
 .idcard2 .paws i.x{background:var(--ca)}
+.catsheet{--ca:var(--t-elev)}.catsheet.sx-m{--ca:#2f7fd8}.catsheet.sx-f{--ca:#d6408f}
+.catsheet .shhead{background:linear-gradient(100deg,color-mix(in srgb,var(--ca) 24%,var(--surface)),color-mix(in srgb,var(--t-elev) 16%,var(--surface)));border-bottom:2px solid color-mix(in srgb,var(--ca) 45%,transparent)}
+.catsheet .shhead h2{color:color-mix(in srgb,var(--ca) 72%,var(--fg))}.catsheet .catsx{color:var(--ca)}
+.catsheet .grab{background:var(--ca)}
+.catsheet .shbody{background:linear-gradient(180deg,color-mix(in srgb,var(--ca) 6%,var(--surface)),var(--surface) 40%,color-mix(in srgb,var(--t-elev) 6%,var(--surface)))}
+.catsheet .ef>label,.catsheet .ptype>b,.catsheet .regs>b,.catsheet .idcard>b{color:color-mix(in srgb,var(--ca) 72%,var(--fg));font-weight:700}
+.catsheet .ef input:not([type=radio]):not([type=file]),.catsheet .ef select,.catsheet .ef textarea{border:1.5px solid color-mix(in srgb,var(--ca) 32%,var(--line));background:color-mix(in srgb,var(--ca) 5%,var(--surface))}
+.catsheet .ef input,.catsheet .ef select,.catsheet .ef textarea{font-weight:500;color:var(--fg)}
+.catsheet .ef input:focus,.catsheet .ef select:focus,.catsheet .ef textarea:focus{border-color:var(--ca);outline:2px solid color-mix(in srgb,var(--ca) 30%,transparent);outline-offset:1px}
+.catsheet .regs{background:color-mix(in srgb,var(--ca) 8%,var(--surface));border:1px solid color-mix(in srgb,var(--ca) 30%,transparent);border-left:5px solid var(--ca);border-radius:12px;padding:10px 12px}
+.catsheet .regs .lnk{color:var(--ca);opacity:1;font-weight:600}
+.catsheet .idcard{background:color-mix(in srgb,var(--ca) 8%,var(--surface));border-color:color-mix(in srgb,var(--ca) 50%,transparent)}
+.catsheet .ptype .opts label:has(input:checked){border-color:var(--ca);box-shadow:inset 0 0 0 1px var(--ca);background:color-mix(in srgb,var(--ca) 13%,var(--surface))}
+.catsheet .rkh{color:color-mix(in srgb,var(--ca) 72%,var(--fg))}
 </style>
 </head>
 <body>
@@ -328,7 +342,7 @@ const DOW=["lun","mar","mer","jeu","ven","sam","dim"];
 const pd=s=>{const[y,m,d]=s.split("-").map(Number);return new Date(y,m-1,d)};
 const iso=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
 const TODAY=iso(new Date());
-const APP_VERSION="12.34",APP_UPDATED="26/12/2026";
+const APP_VERSION="12.35",APP_UPDATED="26/12/2026";
 const FIVE=["Belgique","France","Pays-Bas","Allemagne","Angleterre"];const STD4=["Belgique","France","Allemagne","Pays-Bas"];
 const isStd=()=>UI.mode==="std";const MYC=()=>isStd()?STD4:FIVE;const myLbl=()=>isStd()?"Mes 4 pays":"Mes 5 pays";
 const NAME={"Pays-Bas":"Hollande"};
@@ -714,8 +728,8 @@ function openCat(id){
   if(!c.id)return;
   const opt=(a,v)=>a.map(([k,t])=>`<option value="${k}"${k===v?" selected":""}>${t}</option>`).join("");
   const sc=$("#scrim");
-  sc.innerHTML=`<div class="sheet" role="dialog" aria-modal="true" aria-labelledby="catT" style="--k:var(--t-elev)"><div class="grab"></div>
-  <div class="shhead"><h2 id="catT">${isNew?"Nouveau chat":esc(c.nom||"Fiche du chat")}</h2><button type="button" class="iconbtn" id="close" aria-label="Fermer"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  sc.innerHTML=`<div class="sheet catsheet${c.sexe==="f"||c.sexe==="fn"?" sx-f":c.sexe?" sx-m":""}" role="dialog" aria-modal="true" aria-labelledby="catT" style="--k:var(--t-elev)"><div class="grab"></div>
+  <div class="shhead"><h2 id="catT">${isNew?"Nouveau chat":esc(c.nom||"Fiche du chat")}<span class="catsx" aria-hidden="true"></span></h2><button type="button" class="iconbtn" id="close" aria-label="Fermer"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
   <div class="shbody"><div class="ef">
   <label class="full">Nom<input id="cNom" value="${esc(c.nom)}" placeholder="Nom du chat"></label>
   <label>Sexe<select id="cSexe">${opt(SEXES,c.sexe)}</select></label>
@@ -734,6 +748,7 @@ function openCat(id){
   <label class="full">Notes (titres, vaccins, caractère…)<textarea id="cNotes">${esc(c.notes)}</textarea></label>${isNew?"":`<div class="full rkwrap" id="cRank" style="grid-column:1/-1"></div>`}</div>
   <div class="actions"><button type="button" class="btn elev" id="cSave">Enregistrer</button>${isNew?`<button type="button" class="btn" id="cCancel">Annuler</button>`:`<button type="button" class="btn" id="cDel" style="color:var(--no)">Supprimer</button>`}</div></div></div>`;
   sc.hidden=false;openK=null;
+  {const sh=document.querySelector(".catsheet"),sxu=()=>{const v=$("#cSexe").value,f=v==="f"||v==="fn";sh.classList.toggle("sx-f",f);sh.classList.toggle("sx-m",!!v&&!f);sh.querySelector(".catsx").textContent=v?(f?" ♀":" ♂"):""};sxu();$("#cSexe").addEventListener("change",sxu)}
   $("#cRace").addEventListener("change",e=>{const mc=e.target.value==="Maine Coon";$("#cPtBox").hidden=!mc;if(!mc){const st=document.querySelector('input[name="cPt"][value="std"]');if(st)st.checked=true}});
   let photo=PHOTOS[c.id]||null,photoChanged=false;
   const showPh=()=>{const im=$("#cImg");im.hidden=!photo;if(photo)im.src=photo;$("#cImgNo").hidden=!!photo;$("#cImgDel").hidden=!photo;$("#cImgBtn").textContent=photo?"Changer la photo":"Ajouter une photo"};showPh();
