@@ -391,7 +391,7 @@ const DOW=["lun","mar","mer","jeu","ven","sam","dim"];
 const pd=s=>{const[y,m,d]=s.split("-").map(Number);return new Date(y,m-1,d)};
 const iso=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
 const TODAY=iso(new Date());
-const APP_VERSION="12.44",APP_UPDATED="27/12/2026";
+const APP_VERSION="12.45",APP_UPDATED="27/12/2026";
 const FIVE=["Belgique","France","Pays-Bas","Allemagne","Angleterre"];const STD4=["Belgique","France","Allemagne","Pays-Bas"];
 const isStd=()=>UI.mode==="std";const MYC=()=>isStd()?STD4:FIVE;const myLbl=()=>isStd()?"Mes 4 pays":"Mes 5 pays";
 const NAME={"Pays-Bas":"Hollande"};
@@ -1720,9 +1720,9 @@ d.querySelectorAll("[data-sv]").forEach(b=>b.addEventListener("click",()=>{view=
 try{const s=new URLSearchParams(location.search).get("src");if(s&&!localStorage.getItem("catxpo-src"))localStorage.setItem("catxpo-src",s.replace(/[^\w.\-]/g,"").slice(0,40))}catch(e){}
 function instOs(){const u=navigator.userAgent;return /iPhone|iPod/.test(u)?"iPhone":(/iPad/.test(u)||(/Macintosh/.test(u)&&navigator.maxTouchPoints>1))?"iPad":/Android/.test(u)?"Android":/Windows/.test(u)?"Windows":/Mac OS/.test(u)?"Mac":"autre"}
 async function instPing(){if(!licOn()||!navigator.onLine)return;let k="",src="";try{k=localStorage.getItem("catxpo-ping")||"";src=localStorage.getItem("catxpo-src")||""}catch(e){}
-  const st=licState().kind;if(k===TODAY+"|"+st)return;
+  const st=licState().kind;if(k===TODAY+"|"+st+"|2")return;
   try{const r=await fetch(LIC_API.replace(/\/+$/,"")+"/api/hello",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({device:licDevice(),src,lang:(navigator.language||"").slice(0,12),os:instOs(),st,start:licLoad().start||TODAY})});
-    if(r.ok)try{localStorage.setItem("catxpo-ping",TODAY+"|"+st)}catch(e){}}catch(e){}}
+    if(r.ok)try{localStorage.setItem("catxpo-ping",TODAY+"|"+st+"|2")}catch(e){}}catch(e){}}
 licGate();licRecheck().then(()=>{showsSync();syncNow();instPing()});addEventListener("online",()=>licRecheck().then(showsSync));setTimeout(instPing,4000);
 </script>
 
