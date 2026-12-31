@@ -443,7 +443,7 @@ try{PLAN=JSON.parse(localStorage.getItem("polyexpo-plan")||"{}")||{}}catch(e){PL
 function normElev(o){const e={nom:"",affixe:"",tica:"",ville:"",site:"",cats:[]};if(!o||typeof o!=="object")return e;
   for(const k of ["nom","affixe","tica","ville","site"])if(typeof o[k]==="string")e[k]=o[k].slice(0,300);
   if(Array.isArray(o.cats))e.cats=o.cats.filter(c=>c&&typeof c==="object").slice(0,200).map(c=>{const x={id:String(c.id||Math.random().toString(36).slice(2,10)).slice(0,40)};
-    for(const k of ["nom","sexe","naiss","couleur","reg","puce","statut","notes","race","tica","wcf","loof","regs"])x[k]=typeof c[k]==="string"?c[k].slice(0,2000):"";x.pt=["std","pa","pr","pp","p"].includes(c.pt)?c.pt:(c.poly?"p":"std");x.poly=x.pt!=="std";x.photo=!!c.photo;return x});
+    for(const k of ["nom","sexe","naiss","couleur","reg","puce","statut","notes","race","tica","wcf","loof","regs"])x[k]=typeof c[k]==="string"?c[k].slice(0,2000):"";x.res=Array.isArray(c.res)?c.res.filter(r=>r&&typeof r==="object").slice(0,300).map(r=>{const o={};for(const f of ["id","d","e","f","ti","pt","n"])o[f]=typeof r[f]==="string"?r[f].slice(0,300):(typeof r[f]==="number"?String(r[f]):"");if(!o.id)o.id=Math.random().toString(36).slice(2,10);return o}):[];x.pt=["std","pa","pr","pp","p"].includes(c.pt)?c.pt:(c.poly?"p":"std");x.poly=x.pt!=="std";x.photo=!!c.photo;return x});
   return e}
 let ELEV=normElev(null);try{ELEV=normElev(JSON.parse(localStorage.getItem("polyexpo-elevage")||"null"))}catch(e){}
 let writing=Promise.resolve();
@@ -534,6 +534,59 @@ const LAVID={fb:"https://www.facebook.com/profile.php?id=61557833863051",ig:"htt
 document.addEventListener("click",e=>{if(EZOPEN&&!e.target.closest(".ezwrap")){EZOPEN=false;try{render()}catch(_){}}});
 // ---------- Quoi de neuf ? (encart de l'accueil, mis à jour à chaque mise à jour) ----------
 const NEWS={"v": "12.51", "d": "31/12/2026", "items": ["117 nouvelles expos ajoutées : 974 expos en tout", "Toutes les expos CFA du monde arrivent : 97 nouvelles expos CFA (69 aux États-Unis, 12 en Chine, 5 en Thaïlande, 4 en Indonésie, 3 au Japon, Singapour, Taïwan, Brésil)", "19 nouvelles expos FIFe : Graz (13-14 février) et le calendrier ANFI 2028 en Italie", "Nouvelle expo en Allemagne : Twiste (27-28 février), spéciale chats des forêts dont le Maine Coon le dimanche", "49 affiches CFA ajoutées aux fiches et 81 contacts d'organisateurs ajoutés", "Rappel de la 12.50 : le glissement du doigt entre les pages tourne en boucle, dans les deux sens"]};
+function myBreeds(){const rs=[...new Set(ELEV.cats.map(c=>c.race).filter(Boolean))];return BREEDS.filter(b=>b[2]&&rs.some(r=>r===b[1]||b[2].test(r)))}
+function seenGet(){try{const v=JSON.parse(localStorage.getItem("catxpo-seen")||"null");return Array.isArray(v)?new Set(v):null}catch(e){return null}}
+function seenSet(S){try{localStorage.setItem("catxpo-seen",JSON.stringify([...S]))}catch(e){}}
+function alertData(){const R=UI.alKm||300,near=SHOWS.filter(s=>s.d1&&!s.x&&upcoming(s)&&s.km!=null&&s.m!=="avion"&&s.km<=R);
+  let seen=seenGet();if(!seen){seen=new Set(SHOWS.map(s=>s.k));seenSet(seen)}
+  const nouv=near.filter(s=>!seen.has(s.k)).sort((a,b)=>a.d1.localeCompare(b.d1));
+  const MB=myBreeds(),sp=[];MB.forEach(B=>near.forEach(s=>{if(s.r&&B[2].test(s.r)&&!sp.some(x=>x.s.k===s.k)){const why=(s.r.split(/[.;]\s+/).find(p=>B[2].test(p))||"Spéciale "+B[1]);sp.push({s,B,why:why.length>110?why.slice(0,107)+"…":why})}}));
+  sp.sort((a,b)=>a.s.d1.localeCompare(b.s.d1));
+  return{R,nouv,sp,MB}}
+function alertCard(){try{const{R,nouv,sp,MB}=alertData();const hasCats=ELEV.cats.some(c=>c.race);
+  const kms=[100,200,300,400,500,800];
+  let h=`<section class="card alertc"><div class="sect"><h3>🔔 Près de chez toi</h3><label class="muted" style="font-size:.82rem">Rayon <select id="alKm" class="alkm">${kms.map(k=>`<option value="${k}"${k===R?" selected":""}>${k} km</option>`).join("")}</select></label></div>`;
+  if(sp.length)h+=`<p class="alh">🐈 Spéciale${MB.length>1?"s":""} ${esc(MB.map(b=>b[1]).join(", "))} (la race de ton élevage)</p><div class="list">${sp.slice(0,UI.alAll?50:4).map(x=>`<div class="jleft">${esc(x.why)}</div>`+row(x.s)).join("")}</div>${sp.length>4?`<button type="button" class="linkbtn" id="alAll">${UI.alAll?"Afficher moins":"Voir les "+sp.length+" spéciales"}</button>`:""}`;
+  else if(hasCats)h+=`<p class="muted alp">Aucune spéciale ${esc(MB.map(b=>b[1]).join(", ")||"de ta race")} annoncée à moins de ${R} km pour l'instant.</p>`;
+  else h+=`<p class="muted alp">Indique la race de tes chats dans l'onglet Élevage : je te préviendrai ici des spéciales de ta race près de chez toi.</p>`;
+  if(nouv.length)h+=`<p class="alh">🆕 ${nouv.length} nouvelle${nouv.length>1?"s":""} expo${nouv.length>1?"s":""} à moins de ${R} km</p><div class="list">${nouv.slice(0,6).map(row).join("")}</div><button type="button" class="btn" id="alSeen" style="margin-top:8px">J'ai vu les nouvelles expos</button>`;
+  else h+=`<p class="muted alp">Pas de nouvelle expo à moins de ${R} km depuis ta dernière visite.</p>`;
+  if("Notification"in window&&Notification.permission==="default")h+=`<button type="button" class="linkbtn" id="alNotif" style="margin-top:6px">🔔 Me prévenir aussi par une notification</button>`;
+  return h+`</section>`}catch(e){return""}}
+function bindAlert(sc){const k=sc.querySelector("#alKm");if(k)k.addEventListener("change",()=>{UI.alKm=+k.value;saveUI();render()});
+  const a=sc.querySelector("#alAll");if(a)a.addEventListener("click",()=>{UI.alAll=!UI.alAll;saveUI();render()});
+  const v=sc.querySelector("#alSeen");if(v)v.addEventListener("click",()=>{const S=seenGet()||new Set();SHOWS.forEach(s=>S.add(s.k));seenSet(S);render();toast("C'est noté")});
+  const n=sc.querySelector("#alNotif");if(n)n.addEventListener("click",async()=>{try{const r=await Notification.requestPermission();toast(r==="granted"?"Tu seras prévenu à l'ouverture de l'appli":"Notifications refusées");render();if(r==="granted")alertNotify(true)}catch(e){}})}
+async function alertNotify(force){try{if(!("Notification"in window)||Notification.permission!=="granted")return;const{nouv,sp,R}=alertData();
+  let done={};try{done=JSON.parse(localStorage.getItem("catxpo-notified")||"{}")||{}}catch(e){}
+  const due=dueReminders().filter(s=>!done["r:"+s.k+":"+TODAY]);const ns=nouv.filter(s=>!done["n:"+s.k]),ss=sp.filter(x=>!done["s:"+x.s.k]);
+  if(!ns.length&&!ss.length&&!due.length)return;
+  const L=[];if(ss.length)L.push(`🐈 ${ss.length} spéciale${ss.length>1?"s":""} de ta race près de chez toi : ${ss.slice(0,2).map(x=>x.s.v.split(",")[0]).join(", ")}`);
+  if(ns.length)L.push(`🆕 ${ns.length} nouvelle${ns.length>1?"s":""} expo${ns.length>1?"s":""} à moins de ${R} km`);
+  if(due.length)L.push(`⏰ Inscriptions : ${due.slice(0,2).map(s=>s.v.split(",")[0]).join(", ")}`);
+  const reg=navigator.serviceWorker&&await navigator.serviceWorker.getRegistration();const opt={body:L.join("\n"),icon:"icon-192.png",badge:"icon-192.png",tag:"catxpo-alertes"};
+  if(reg&&reg.showNotification)await reg.showNotification("Catxpo",opt);else new Notification("Catxpo",opt);
+  ns.forEach(s=>done["n:"+s.k]=1);ss.forEach(x=>done["s:"+x.s.k]=1);due.forEach(s=>done["r:"+s.k+":"+TODAY]=1);try{localStorage.setItem("catxpo-notified",JSON.stringify(done))}catch(e){}}catch(e){}}
+setTimeout(()=>alertNotify(false),6000);
+// ---------- résultats des chats ----------
+const RES_FEDS=["TICA","FIFe","WCF","LOOF","CFA","GCCF","Indépendant","Autre"];
+function resBox(id){const box=document.getElementById("cRes");const c=ELEV.cats.find(x=>x.id===id);if(!box||!c)return;const L=[...(c.res||[])].sort((a,b)=>(b.d||"").localeCompare(a.d||""));
+  const pts=L.reduce((t,r)=>t+(parseFloat(String(r.pt).replace(",","."))||0),0);
+  const shows=[...new Set(Object.keys(PLAN).map(k=>byKey[k]).filter(Boolean).map(s=>`${s.v.split(",")[0]} (${s.d1||""})`))];
+  box.innerHTML=`<h3 style="margin:6px 0 4px">🏆 Résultats en expo</h3><p class="muted" style="margin:0 0 8px;font-size:.85rem">${L.length?`${L.length} résultat${L.length>1?"s":""}${pts?` · ${pts.toLocaleString("fr-BE")} points au total`:""}`:"Note ici les titres, certificats, nominations et points obtenus à chaque expo."}</p>
+   ${L.length?`<div class="reslist">${L.map(r=>`<div class="resrow"><div><b>${esc(r.ti||"Résultat")}</b>${r.pt?` · ${esc(r.pt)} pts`:""}<div class="muted" style="font-size:.8rem">${r.d?esc(new Date(r.d+"T12:00").toLocaleDateString("fr-BE",{day:"numeric",month:"short",year:"numeric"})):""}${r.e?" · "+esc(r.e):""}${r.f?" · "+esc(r.f):""}${r.n?"<br>"+esc(r.n):""}</div></div><button type="button" class="iconbtn" data-resdel="${esc(r.id)}" aria-label="Supprimer ce résultat">✕</button></div>`).join("")}</div>`:""}
+   <details class="resadd"${L.length?"":" open"}><summary class="btn">➕ Ajouter un résultat</summary><div class="ef" style="margin-top:8px">
+   <label>Date<input id="rD" type="date" value="${TODAY}"></label>
+   <label>Fédération<select id="rF">${RES_FEDS.map(f=>`<option>${f}</option>`).join("")}</select></label>
+   <label class="full">Expo<input id="rE" list="rEl" placeholder="Ville de l'expo, club…"><datalist id="rEl">${shows.map(x=>`<option value="${esc(x)}">`).join("")}</datalist></label>
+   <label class="full">Résultat / titre<input id="rT" placeholder="Ex. Ex 1, CAC, CACIB, Best in Show, finale TICA, Champion…"></label>
+   <label>Points<input id="rP" type="number" inputmode="decimal" min="0" step="any" placeholder="ex. 150"></label>
+   <label class="full">Remarque<input id="rN" placeholder="Juge, nomination, commentaire…"></label>
+   <button type="button" class="btn elev full" id="rAdd">Enregistrer ce résultat</button></div></details>`;
+  box.querySelectorAll("[data-resdel]").forEach(b=>b.addEventListener("click",()=>{if(!confirm("Supprimer ce résultat ?"))return;c.res=(c.res||[]).filter(r=>r.id!==b.dataset.resdel);saveElev();resBox(id);render()}));
+  const a=box.querySelector("#rAdd");if(a)a.addEventListener("click",()=>{const g=i=>box.querySelector(i).value.trim();const r={id:Math.random().toString(36).slice(2,10),d:g("#rD"),f:g("#rF"),e:g("#rE"),ti:g("#rT"),pt:g("#rP"),n:g("#rN")};
+    if(!r.ti&&!r.pt){toast("Indique au moins le résultat ou les points");box.querySelector("#rT").focus();return}
+    c.res=[...(c.res||[]),r];saveElev();resBox(id);render();toast("Résultat enregistré")})}
 function newsCard(){try{if(!NEWS||!NEWS.items||!NEWS.items.length)return"";if(UI.newsSeen===NEWS.v)return`<p class="newsmini"><button type="button" class="linkbtn" onclick="UI.newsSeen='';saveUI();render()">🆕 Voir les nouveautés de la version ${esc(NEWS.v)}</button></p>`;
   return`<section class="card newscard" aria-label="Nouveautés"><div class="newshd"><h3>🆕 Quoi de neuf ?</h3><span class="muted">Version ${esc(NEWS.v)} · ${esc(NEWS.d)}</span></div><ul>${NEWS.items.map(x=>`<li>${esc(x)}</li>`).join("")}</ul><button type="button" class="btn" onclick="UI.newsSeen=NEWS.v;saveUI();render()">J'ai vu, masquer</button></section>`}catch(e){return""}}
 function home(){
@@ -546,12 +599,10 @@ function home(){
   const stats=MYC().map(p=>{const t=live.filter(s=>s.p===p);return{p,n:t.length,km:t.length?Math.min(...t.map(s=>s.km)):9999}}).sort((a,b)=>b.n-a.n||a.km-b.km);
   const mx=Math.max(1,...stats.map(s=>s.n));
   const myN=Object.keys(PLAN).filter(k=>byKey[k]&&PLAN[k].status).length;
-  let h=`<div class="seg modeseg" role="group" aria-label="Pour quel chat ?" style="justify-content:center"><button type="button" data-mode="poly" aria-pressed="${!std}">🐾 Chat polydactyle</button><button type="button" data-mode="std" aria-pressed="${std}">Chat standard</button></div>`;
-  h+=newsCard();
-  if(next){const n=daysTo(next);h+=`<button type="button" class="hero" data-k="${next.k}"><div><div class="eyebrow">${std?"Prochaine expo à moins de 400 km":"Prochaine expo TICA à moins de 600 km"}</div><h2>${nt(esc(next.v.split(",")[0]))}</h2><p>${nt(esc(next.cl))} · ${dlong(next)} · ${kmTxt(next)}</p></div><div class="count-big"><b>${n<=0?"!":n}</b><span>${n<=0?"en cours":n===1?"jour":"jours"}</span></div></button>`}
+  let h=newsCard();
   const due=dueReminders();
   if(!due.length){const nx=Object.keys(PLAN).filter(k=>byKey[k]&&PLAN[k].status==="interesse").map(k=>byKey[k]).filter(s=>s.d1&&!s.x&&upcoming(s)).sort((a,b)=>a.d1.localeCompare(b.d1)).slice(0,3);if(nx.length)h+=`<section class="remind"><div class="sect"><h3>🔔 Prochains rappels</h3><span>${nx.length} expo${nx.length>1?"s":""}</span></div><p class="muted" style="margin:0 0 8px;font-size:.88rem">Aucune de tes expos « Intéressé » n'a lieu dans moins de ${RAPPEL_J} jours. Le rappel s'affichera ici à ces dates :</p><div class="list">${nx.map(s=>`<div class="jleft">Rappel le ${rappelDate(s).toLocaleDateString("fr-BE",{day:"numeric",month:"long",year:"numeric"})}</div>`+row(s)).join("")}</div></section>`}
-  if(due.length)h+=`<section class="remind"><div class="sect"><h3>🔔 Rappel : expos dans moins de ${RAPPEL_J} jours</h3><span>${due.length} expo${due.length>1?"s":""}</span></div><p class="muted" style="margin:0 0 8px;font-size:.88rem">Tu as marqué ces expos « Intéressé » et elles ont lieu dans moins de ${RAPPEL_J} jours : pense à t'inscrire avant la clôture des inscriptions. Le rappel disparaît quand tu passes l'expo en « Inscrit ».</p><div class="list">${due.map(s=>{const j=Math.round((pd(s.d1)-pd(TODAY))/864e5);return `<div class="jleft">${j<=0?"Aujourd'hui":j===1?"Demain":"Dans "+j+" jours"}</div>`+row(s)}).join("")}</div></section>`;
+  if(due.length)h+=`<section class="remind"><div class="sect"><h3>🔔 Rappel : pense à t'inscrire</h3><span>${due.length} expo${due.length>1?"s":""}</span></div><p class="muted" style="margin:0 0 8px;font-size:.88rem">Tu as marqué ces expos « Intéressé » : la clôture des inscriptions approche (ou l'expo a lieu dans moins de ${RAPPEL_J} jours si la date de clôture n'est pas connue). Le rappel disparaît quand tu passes l'expo en « Inscrit ».</p><div class="list">${due.map(s=>{const j=Math.round((pd(s.d1)-pd(TODAY))/864e5),cl=closeOf(s);return `<div class="jleft">${j<=0?"Aujourd'hui":j===1?"Demain":"Dans "+j+" jours"}${cl&&cl.sure?" · clôture des inscriptions le "+fmtShort(cl.d):""}</div>`+row(s)}).join("")}</div></section>`;
   const ST=std?[["all",live.length,"expos dans tes 4 pays",live],["200",near.filter(s=>s.km<=200).length,"à moins de 200 km",near.filter(s=>s.km<=200)]]:[["all",live.length,"expos TICA dans le monde",live],["eu",eu,"en Europe",live.filter(s=>s.c==="Europe")]];
   ST.push(["500",near.filter(s=>s.km<=500).length,"à moins de 500 km",near.filter(s=>s.km<=500)]);
   const myL=Object.keys(PLAN).filter(k=>byKey[k]&&PLAN[k].status).map(k=>byKey[k]).filter(s=>s.d1&&upcoming(s));
@@ -560,7 +611,6 @@ function home(){
   h+=`<div class="stats">${ST.map(([id,n,l])=>`<button type="button" class="stat statbtn" data-hstat="${id}" aria-expanded="${UI.hstat===id}"><b>${n}</b><span>${l}</span><i class="chev" aria-hidden="true">${UI.hstat===id?"▲":"▼"}</i></button>`).join("")}</div>`;
   if(cur){const byDist=false;const L=[...cur[3]].sort((a,b)=>byDist?((a.km??9e9)-(b.km??9e9))||a.d1.localeCompare(b.d1):(a.d1||"9").localeCompare(b.d1||"9"));const shown=UI.hstatAll?L:L.slice(0,8);
     h+=`<section class="card hstatp"><div class="sect"><h3>${cur[1]} ${esc(cur[2])}</h3><button type="button" class="linkbtn" data-hstat="${cur[0]}">Fermer ✕</button></div>${L.length?`<p class="muted" style="margin:0 0 8px;font-size:.85rem">${byDist?"Les plus proches d'abord.":"Par date."}</p><div class="list">${shown.map(row).join("")}</div>${L.length>8?`<button type="button" class="btn" id="hstatAll" style="margin-top:8px">${UI.hstatAll?"Afficher moins":"Voir les "+L.length+" expos"}</button>`:""}`:`<p class="muted" style="margin:0">${cur[0]==="plan"?"Ton planning est vide : touche « Intéressé » dans la fiche d'une expo pour l'ajouter.":"Aucune expo pour l'instant."}</p>`}</section>`}
-  if(std)h+=breedCard();
   h+=`<section><div class="sect"><h3>Les plus proches de ${DEP.home?"chez toi":esc(DEP.n)}</h3><span>${std?"Toutes fédérations":"TICA · Poly OK"}</span></div><div class="hscroll">${nearest.map(s=>`<button type="button" class="mini ${kc(s.p)}" data-k="${s.k}"><div class="km">${s.km}<small>km</small></div><h3>${nt(esc(s.v.split(",")[0]))}</h3><p>${dlong(s)}</p><p>${cc(s.p)} ${nt(esc(s.cl))}</p></button>`).join("")}</div></section>`;
   h+=`<section class="card lavid"><a class="lvlogo" href="${LAVID.fb}" target="_blank" rel="noopener" aria-label="Lavidenho sur Facebook"><img src="${LAVID.logo}" alt="Logo Lavidenho" width="96" height="96"></a><div class="lvtxt"><h3><span translate="no" class="notranslate">Lavidenho</span> <small>« La vie d'en haut »</small></h3><p>Créations artisanales en bois, sur mesure et personnalisables, pour les chats, les éleveurs et les exposants en expositions félines : chaque pièce allie praticité et esthétique. Atelier à Le Maisnil (Hauts-de-France).</p><div class="lvlinks"><a href="${LAVID.fb}" target="_blank" rel="noopener">📘 Page Facebook</a><a href="${LAVID.ig}" target="_blank" rel="noopener">📸 Instagram</a><a href="${LAVID.web}" target="_blank" rel="noopener">🌐 www.lavidenho.com</a></div></div></section>`;
   h+=`<p class="foot">Données : calendriers officiels TICA, FIFe, WCF et GCCF, LOOF, sites des clubs, Facebook et agenda Feline World, mis à jour le ${APP_UPDATED}. Distances estimées depuis ${DEP.home?"chez toi":esc(DEP.n)} (vol d'oiseau × 1,25 pour la route en Europe, vol d'oiseau ailleurs). Touche le lieu de départ en haut pour le changer. Vérifie toujours la fiche officielle avant de t'inscrire.</p>`;
@@ -570,6 +620,9 @@ const FEDS=[["TICA","TICA – The International Cat Association"],["FIFe","FIFe 
 function fedMatch(s,f){if(f==="poly")return !!s.t;if(!f||f==="all")return true;return String(s.f||"").split(/\s*\+\s*/).includes(f)}
 function fedOptions(){const cur=UI.expFed||"all";const live=SHOWS.filter(s=>upcoming(s)&&!(UI.hideX&&s.x));const n=f=>live.filter(s=>fedMatch(s,f)).length;
   return [["all","Toutes les fédérations"],["poly","🐾 Poly OK (polydactyles acceptés)"],...FEDS].map(([v,t])=>`<option value="${v}"${cur===v?" selected":""}>${t}${v==="all"?"":` (${n(v)})`}</option>`).join("")}
+function raceOptions(){const cur=UI.race||"all";const live=SHOWS.filter(s=>upcoming(s)&&!(UI.hideX&&s.x)&&s.r);const MB=myBreeds().map(b=>b[0]);
+  const L=BREEDS.filter(b=>b[2]).map(b=>[b[0],b[1],live.filter(s=>b[2].test(s.r)).length]).sort((a,b)=>(MB.includes(b[0])-MB.includes(a[0]))||a[1].localeCompare(b[1],"fr",{sensitivity:"base"}));
+  return `<option value="all"${cur==="all"?" selected":""}>Toutes les races</option>`+L.map(([v,t,n])=>`<option value="${v}"${cur===v?" selected":""}${n?"":" disabled"}>${MB.includes(v)?"★ ":""}${esc(t)} (${n})</option>`).join("")}
 function moisOptions(){const cur=UI.mois||"",m0=TODAY.slice(0,7);const set=new Set();SHOWS.forEach(s=>{if(s.d1&&upcoming(s)){const a=s.d1.slice(0,7);set.add(a<m0?m0:a);if(s.d2)set.add(s.d2.slice(0,7))}});if(cur)set.add(cur);
   return `<option value="">Tous les mois</option>`+[...set].sort().map(k=>{const[y,m]=k.split("-");return`<option value="${k}"${cur===k?" selected":""}>${MOL[+m-1].replace(/^./,c=>c.toUpperCase())} ${y}</option>`}).join("")}
 const REGIONS={nord:{t:"Pays nordiques et baltes",c:["Suède","Norvège","Finlande","Danemark","Islande","Estonie","Lettonie","Lituanie"]},est:{t:"Europe centrale et de l'Est",c:["Pologne","Tchéquie","Slovaquie","Autriche","Croatie","Hongrie","Slovénie","Roumanie","Bulgarie","Biélorussie","Ukraine","Serbie","Russie","Bosnie-Herzégovine","Monténégro","Macédoine du Nord","Moldavie"]},sud:{t:"Suisse et Europe du Sud",c:["Suisse","Italie","Portugal","Espagne","Malte","Monaco","Grèce","Chypre","Turquie","Saint-Marin","Andorre"]}};
@@ -609,6 +662,7 @@ function filtered(){
     if(UI.zone==="eu"&&UI.ez&&UI.ez!=="all"&&REGIONS[UI.ez]&&!REGIONS[UI.ez].c.includes(s.p))return false;
     if(UI.zone==="w"&&UI.wg&&UI.wg!=="all"&&WG()[UI.wg]&&!WG()[UI.wg].c.includes(s.c))return false;
     if(UI.ec&&s.p!==UI.ec)return false;
+    if(UI.race&&UI.race!=="all"){const B=BREEDS.find(b=>b[0]===UI.race);if(B&&B[2]&&!(s.r&&B[2].test(s.r)))return false}
     if(UI.max<2500&&(s.km==null||s.m==="avion"||s.km>UI.max))return false;
     if(UI.mois&&!((s.d1||"").slice(0,7)===UI.mois||(s.d2||"").slice(0,7)===UI.mois))return false;
     if(q){const hay=(s.cl+" "+s.v+" "+s.p+" "+pname(s.p)+" "+s.f+" "+(s.l||"")+" "+(s.a||"")).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");if(!hay.includes(q))return false}
@@ -654,10 +708,12 @@ function cal(){
       return `<button type="button" class="wev" data-k="${s.k}"><span class="cc ${kc(s.p)}">${CODE[s.p]||esc(s.p.slice(0,2).toUpperCase())}</span><span class="wen">${st?`<span class="star" title="Dans mon planning">★</span> `:""}${day}<b>${nt(esc(s.v.split(" (")[0].split(",")[0]))}</b> <span class="wef">· ${esc(s.f)}${s.x?" · Annulée":""}</span><span class="wecl">${nt(esc(s.cl))}</span></span><span class="wer"><span class="chip ${pc}">${pl}</span><span class="kmv">${kmTxt(s)}</span></span></button>`};
   let h=`<div><h2>Calendrier</h2></div>
   <label class="search" for="q"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input id="q" type="search" placeholder="Ville, club, pays…" value="${esc(UI.q)}" autocomplete="off"></label>
+  <section class="card breedc racecard"><h3>🐈 Expos spéciales par race</h3><label class="muted" for="raceSel" style="font-size:.85rem;display:block;margin:4px 0 6px">Choisis une race : le calendrier ne garde que les expos qui annoncent une spéciale pour elle.</label><select id="raceSel" class="breedsel">${raceOptions()}</select></section>
+  <div class="seg modeseg" role="group" aria-label="Pour quel chat ?" style="justify-content:center"><button type="button" data-mode="poly" aria-pressed="${!isStd()}">🐾 Chat polydactyle</button><button type="button" data-mode="std" aria-pressed="${isStd()}">Chat standard</button></div>
   <div class="fmrow"><label class="fedsel"><span class="muted">Fédération</span><select id="fedSel">${fedOptions()}</select></label><label class="fedsel"><span class="muted">Mois</span><select id="moisSel">${moisOptions()}</select></label></div>
   <div class="seg zseg" role="group" aria-label="Zone">${[["eu","Europe"],["w","Monde"]].map(([v,t])=>v==="5"?`<button type="button" data-zone="${v}" aria-pressed="${UI.zone===v}" class="ztip" aria-describedby="ztipb">${t}<span class="ztipb" id="ztipb" role="tooltip">${MYC().map(p=>`<span class="cc ${kc(p)}">${CODE[p]||esc(p.slice(0,2).toUpperCase())}</span> ${esc(pname(p))}`).join("<br>")}</span></button>`:`${zoneBtn(v,t)}`).join("")}</div>
   <div class="distbox dcen"><span class="muted">Distance max (<b>${UI.max>=2500?"illimitée":UI.max+" km"}</b>)</span><label class="kmin"><input id="kmc" type="number" inputmode="numeric" min="5" max="2400" step="5" placeholder="ex. 250" aria-label="Distance maximum en km" value="${UI.max>=2500?"":UI.max}"> km <button type="button" class="btn kmok" id="kmok">OK</button><button type="button" data-km="2500" class="btn kmunl" aria-pressed="${UI.max>=2500}">Illimitée</button></label></div>
-  <div class="frow"><label class="muted" for="hx" style="display:flex;gap:6px;align-items:center"><input id="hx" type="checkbox"${UI.hideX?" checked":""}> Masquer les annulées</label><span class="muted" id="rc">${all.length} expo${all.length>1?"s":""} · ${esc(zoneSel())}</span></div>`;
+  <div class="frow"><label class="muted" for="hx" style="display:flex;gap:6px;align-items:center"><input id="hx" type="checkbox"${UI.hideX?" checked":""}> Masquer les annulées</label><span class="muted" id="rc">${all.length} expo${all.length>1?"s":""} · ${esc(zoneSel())}${UI.race&&UI.race!=="all"?" · "+esc((BREEDS.find(b=>b[0]===UI.race)||["",""])[1]):""}</span></div>`;
   let lastM="";
   const emit=(sat,L)=>{const dd=pd(sat),m=MOL[dd.getMonth()]+" "+dd.getFullYear();if(m!==lastM){lastM=m;h+=`<div class="wemonth">${m}</div>`}
     const mine=L.some(s=>PLAN[s.k]&&PLAN[s.k].status);
@@ -673,6 +729,7 @@ function cal(){
 function bindCal(){
   bindExplore();
   const ms=$("#moisSel");if(ms)ms.addEventListener("change",()=>{UI.mois=ms.value;UI.calN=12;saveUI();render()});
+  const rs=$("#raceSel");if(rs)rs.addEventListener("change",()=>{UI.race=rs.value;UI.calN=12;saveUI();render()});
   const mo=$("#calmore");if(mo)mo.addEventListener("click",()=>{const y=$("#main").scrollTop;UI.calN=(UI.calN||12)+12;render();$("#main").scrollTop=y});
 }
 function plan(){if(clubOn()&&UI.ptab==="club")return planSwitch()+clubView();return planSwitch()+planInner()+backupCard()}
@@ -701,11 +758,15 @@ function planInner(){
   return h;
 }
 function bindAcc(root){root.querySelectorAll("[data-acc]").forEach(b=>b.addEventListener("click",()=>openWelcome(true)))}
-const RAPPEL_J=40;
-function rappelDate(s){if(!s||!s.d1)return null;const d=pd(s.d1);d.setDate(d.getDate()-RAPPEL_J);return d}
+const RAPPEL_J=40,CLOT_J=10;
+function closeOf(s){if(!s||!s.d1)return null;const u=(PLAN[s.k]||{}).ic,v=/^\d{4}-\d{2}-\d{2}$/.test(u||"")?u:/^\d{4}-\d{2}-\d{2}$/.test(s.ic||"")?s.ic:"";if(v)return{d:pd(v),sure:true,mine:v===u};const d=pd(s.d1);d.setDate(d.getDate()-14);return{d,sure:false}}
+function rappelDate(s){if(!s||!s.d1)return null;const c=closeOf(s);if(c&&c.sure){const d=new Date(c.d);d.setDate(d.getDate()-CLOT_J);return d}const d=pd(s.d1);d.setDate(d.getDate()-RAPPEL_J);return d}
+function closeTxt(s){const c=closeOf(s);if(!c)return"";const j=Math.round((c.d-pd(TODAY))/864e5),f=c.d.toLocaleDateString("fr-BE",{day:"numeric",month:"long"});
+  if(!c.sure)return`Clôture des inscriptions pas encore connue (souvent 2 à 3 semaines avant l'expo, vers le ${f}).`;
+  return j<0?`Inscriptions normalement closes depuis le ${f}.`:j===0?`⏰ Les inscriptions ferment aujourd'hui !`:`Clôture des inscriptions le ${f} (dans ${j} jour${j>1?"s":""}).`}
 function fmtShort(d){return `${d.getDate()} ${MOL[d.getMonth()]}`}
 function dueReminders(){return Object.keys(PLAN).filter(k=>byKey[k]&&["interesse"].includes(PLAN[k].status)).map(k=>byKey[k]).filter(s=>s.d1&&!s.x&&upcoming(s)&&rappelDate(s)<=pd(TODAY)).sort((a,b)=>a.d1.localeCompare(b.d1))}
-function rText(s,st){if(!s.d1||s.x||!["interesse"].includes(st))return"";const r=rappelDate(s);const past=r<=pd(TODAY);return past?`🔔 L'expo est dans moins de ${RAPPEL_J} jours : pense à t'inscrire maintenant.`:`🔔 Rappel d'inscription prévu le ${fmtShort(r)} ${r.getFullYear()} (${RAPPEL_J} jours avant), il s'affichera sur l'Accueil.`}
+function rText(s,st){if(!s.d1||s.x||!["interesse"].includes(st))return"";const cl=closeOf(s);if(cl&&cl.sure){const r=rappelDate(s),j=Math.round((cl.d-pd(TODAY))/864e5);return j<0?"Les inscriptions sont normalement closes.":r<=pd(TODAY)?`⏰ Les inscriptions ferment le ${fmtShort(cl.d)} (dans ${j} jour${j>1?"s":""}) : inscris-toi maintenant.`:`🔔 Rappel le ${fmtShort(r)} ${r.getFullYear()}, ${CLOT_J} jours avant la clôture des inscriptions (${fmtShort(cl.d)}).`}const r=rappelDate(s);const past=r<=pd(TODAY);return past?`🔔 L'expo est dans moins de ${RAPPEL_J} jours : pense à t'inscrire maintenant.`:`🔔 Rappel d'inscription prévu le ${fmtShort(r)} ${r.getFullYear()} (${RAPPEL_J} jours avant), il s'affichera sur l'Accueil.`}
 function render(){
   {const ab=document.querySelector('.tabbar button[data-v="abo"]');if(ab)ab.hidden=!licOn();if(view==="abo"&&!licOn())view="home"}
   document.querySelectorAll(".tabbar button").forEach(b=>b.setAttribute("aria-current",b.dataset.v===view?"page":"false"));
@@ -717,7 +778,7 @@ function render(){
   if(view==="plan")sc.insertAdjacentHTML("beforeend",`<p class="appver">Catxpo · version ${APP_VERSION} · mise à jour du ${APP_UPDATED}</p>`);
   bindLic(sc);bindClub(sc);
   bindRows(sc);sc.querySelectorAll(".hero").forEach(b=>b.addEventListener("click",()=>openSheet(b.dataset.k)));
-  sc.querySelectorAll("[data-mode]").forEach(b=>b.addEventListener("click",()=>{if(UI.mode===b.dataset.mode)return;UI.mode=b.dataset.mode;UI.fed=UI.mode==="std"?"all":"tica";saveUI();render()}));bindAcc(sc);if(view==="home")bindBreed(sc);if(view==="home"){sc.querySelectorAll("[data-hstat]").forEach(b=>b.addEventListener("click",()=>{const id=b.dataset.hstat;UI.hstat=UI.hstat===id?null:id;UI.hstatAll=false;saveUI();render();if(UI.hstat){const p=$("#screen").querySelector(".hstatp");if(p)p.scrollIntoView({behavior:"smooth",block:"nearest"})}}));const ha=sc.querySelector("#hstatAll");if(ha)ha.addEventListener("click",()=>{UI.hstatAll=!UI.hstatAll;saveUI();render()})}if(view==="explore")bindExplore();if(view==="cal")bindCal();if(view==="elev")bindElev();if((view==="home"||view==="cal")&&!SHOWS.length&&licOn())sc.insertAdjacentHTML("afterbegin",noShowsNote());if(view==="contact")bindContact();if(view==="abo")bindAbo();updSync();updBadge();
+  sc.querySelectorAll("[data-mode]").forEach(b=>b.addEventListener("click",()=>{if(UI.mode===b.dataset.mode)return;UI.mode=b.dataset.mode;UI.fed=UI.mode==="std"?"all":"tica";saveUI();render()}));bindAcc(sc);if(view==="home"){bindBreed(sc);bindAlert(sc)}if(view==="home"){sc.querySelectorAll("[data-hstat]").forEach(b=>b.addEventListener("click",()=>{const id=b.dataset.hstat;UI.hstat=UI.hstat===id?null:id;UI.hstatAll=false;saveUI();render();if(UI.hstat){const p=$("#screen").querySelector(".hstatp");if(p)p.scrollIntoView({behavior:"smooth",block:"nearest"})}}));const ha=sc.querySelector("#hstatAll");if(ha)ha.addEventListener("click",()=>{UI.hstatAll=!UI.hstatAll;saveUI();render()})}if(view==="explore")bindExplore();if(view==="cal")bindCal();if(view==="elev")bindElev();if((view==="home"||view==="cal")&&!SHOWS.length&&licOn())sc.insertAdjacentHTML("afterbegin",noShowsNote());if(view==="contact")bindContact();if(view==="abo")bindAbo();updSync();updBadge();
 }
 
 
@@ -850,7 +911,7 @@ function elevage(){
     let RG=[];try{RG=JSON.parse(c.regs||"[]")}catch(e){}if(!Array.isArray(RG)||!RG.length)RG=c.reg?[["TICA",c.reg]]:[];
     const sx=fem?"f":(c.sexe?"m":"");
     const rows=[["Sexe",lab(SEXES,c.sexe)],[fem?"Née le":"Né le",c.naiss?fd(c.naiss)+(ageOf(c.naiss)?` (${ageOf(c.naiss)})`:""):""],["Robe",c.couleur],["Puce",puce(c.puce)]].concat(RG.slice(0,3).map(([f,n])=>["N° "+(f==="Autre"?"autre":f),n]));
-    h+=`<button type="button" class="idcard2${sx?" sx-"+sx:""}" data-cat="${esc(c.id)}"><span class="idh"><span>Carte du chat</span><span>${esc(c.race||"")}</span></span><span class="idb"><span class="idp">${ph?`<img src="${ph}" alt="">`:`<span class="idi">${ini}</span>`}</span><span class="idt"><span class="idn">${esc(c.nom||"Sans nom")}${sx?`<span class="idsx" aria-hidden="true">${sx==="f"?"♀":"♂"}</span>`:""}</span><span class="idl">${rows.map(([k,v])=>`<span class="k">${k}</span><span class="v${v&&v!=="—"?"":" e"}">${v&&v!=="—"?esc(v):"à compléter"}</span>`).join("")}${c.poly||c.race==="Maine Coon"?`<span class="k">Pattes</span><span class="v"><span class="paws" title="Avant, avant, arrière, arrière">${pw.map(x=>`<i class="${x?"x":""}"></i>`).join("")}</span> ${c.poly?esc(ptLabel(c.pt)):"Standard"}</span>`:""}</span></span></span><span class="idf">${c.statut?`<span class="chip c-m">${esc(lab(CSTAT,c.statut))}</span>`:""}${c.poly?`<span class="chip c-ok">Expos TICA seulement</span>`:`<span class="chip c-ok">Toutes les expos</span>`}${ph?`<span class="chip c-std">Carte d'identité ✓</span>`:""}</span></button>`});
+    h+=`<button type="button" class="idcard2${sx?" sx-"+sx:""}" data-cat="${esc(c.id)}"><span class="idh"><span>Carte du chat</span><span>${esc(c.race||"")}</span></span><span class="idb"><span class="idp">${ph?`<img src="${ph}" alt="">`:`<span class="idi">${ini}</span>`}</span><span class="idt"><span class="idn">${esc(c.nom||"Sans nom")}${sx?`<span class="idsx" aria-hidden="true">${sx==="f"?"♀":"♂"}</span>`:""}</span><span class="idl">${rows.map(([k,v])=>`<span class="k">${k}</span><span class="v${v&&v!=="—"?"":" e"}">${v&&v!=="—"?esc(v):"à compléter"}</span>`).join("")}${c.poly||c.race==="Maine Coon"?`<span class="k">Pattes</span><span class="v"><span class="paws" title="Avant, avant, arrière, arrière">${pw.map(x=>`<i class="${x?"x":""}"></i>`).join("")}</span> ${c.poly?esc(ptLabel(c.pt)):"Standard"}</span>`:""}</span></span></span><span class="idf">${c.statut?`<span class="chip c-m">${esc(lab(CSTAT,c.statut))}</span>`:""}${c.poly?`<span class="chip c-ok">Expos TICA seulement</span>`:`<span class="chip c-ok">Toutes les expos</span>`}${ph?`<span class="chip c-std">Carte d'identité ✓</span>`:""}${(c.res||[]).length?`<span class="chip c-ok">🏆 ${(c.res||[]).length} résultat${(c.res||[]).length>1?"s":""}</span>`:""}</span></button>`});
   h+=`<button type="button" class="btn elev" id="addCat"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Ajouter un chat</button>`;
   return h}
 let elevTimer;function saveElev(){clearTimeout(elevTimer);try{localStorage.setItem("polyexpo-elevage",JSON.stringify(ELEV))}catch(e){}elevTimer=setTimeout(savePlan,600)}
@@ -885,7 +946,7 @@ function openCat(id){
     <p class="muted" id="cImgNo" style="margin:0;font-size:.85rem">Prends la carte en photo ou choisis une image déjà sur l'appareil.</p>
     <div class="row2"><label class="btn" style="cursor:pointer;flex-direction:row;color:var(--fg);font-size:.9rem"><svg viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg><span id="cImgBtn">Ajouter une photo</span><input type="file" id="cFile" accept="image/*" hidden></label>
     <button type="button" class="btn" id="cImgDel" style="color:var(--no)" hidden>Retirer la photo</button></div></div>
-  <label class="full">Notes (titres, vaccins, caractère…)<textarea id="cNotes">${esc(c.notes)}</textarea></label>${isNew?"":`<div class="full rkwrap" id="cRank" style="grid-column:1/-1"></div>`}</div>
+  <label class="full">Notes (titres, vaccins, caractère…)<textarea id="cNotes">${esc(c.notes)}</textarea></label>${isNew?"":`<div class="full rkwrap" id="cRank" style="grid-column:1/-1"></div><div class="full resbox" id="cRes" style="grid-column:1/-1"></div>`}</div>
   <div class="actions"><button type="button" class="btn elev" id="cSave">Enregistrer</button>${isNew?`<button type="button" class="btn" id="cCancel">Annuler</button>`:`<button type="button" class="btn" id="cDel" style="color:var(--no)">Supprimer</button>`}</div></div></div>`;
   sc.hidden=false;openK=null;
   {const sh=document.querySelector(".catsheet"),sxu=()=>{const v=$("#cSexe").value,f=v==="f"||v==="fn";sh.classList.toggle("sx-f",f);sh.classList.toggle("sx-m",!!v&&!f);sh.querySelector(".catsx").textContent=v?(f?" ♀":" ♂"):""};sxu();$("#cSexe").addEventListener("change",sxu)}
@@ -895,7 +956,7 @@ function openCat(id){
   $("#cImg").addEventListener("click",()=>photo&&viewPhoto(photo));
   $("#cFile").addEventListener("change",async e=>{const f=e.target.files&&e.target.files[0];if(!f)return;try{photo=await shrinkImage(f);photoChanged=true;showPh()}catch(er){toast("Cette image ne peut pas être lue")}});
   $("#cImgDel").addEventListener("click",()=>{photo=null;photoChanged=true;showPh()});
-  const rk={tica:c.tica||"",wcf:c.wcf||"",loof:c.loof||""};if(!isNew)rankBox(c,rk,(f,v)=>{rk[f]=v;const x=ELEV.cats.find(y=>y.id===c.id);if(x){x[f]=v;saveElev()}});
+  if(!isNew)resBox(c.id);const rk={tica:c.tica||"",wcf:c.wcf||"",loof:c.loof||""};if(!isNew)rankBox(c,rk,(f,v)=>{rk[f]=v;const x=ELEV.cats.find(y=>y.id===c.id);if(x){x[f]=v;saveElev()}});
   // numéros d'enregistrement : une ligne par fédération
   const REGF=FEDS.filter(f=>f[0]!=="Indépendant"&&f[0]!=="Salon").concat([["Autre","Autre fédération"]]);
   const REGPH={TICA:"ex. SBT 081422 001",LOOF:"ex. LOOF 2024 123456",FIFe:"ex. BE CFB LO 12345",WCF:"ex. WCF 123456"};
@@ -911,7 +972,7 @@ function openCat(id){
   $("#close").addEventListener("click",closeSheet);
   const cc=$("#cCancel");if(cc)cc.addEventListener("click",closeSheet);
   $("#cSave").addEventListener("click",()=>{
-    const v={id:c.id,nom:$("#cNom").value.trim(),sexe:$("#cSexe").value,naiss:$("#cNaiss").value,couleur:$("#cCoul").value.trim(),statut:$("#cStat").value,reg:"",regs:"",puce:$("#cPuce").value.trim(),race:$("#cRace").value,pt:$("#cPtBox").hidden?"std":(document.querySelector('input[name="cPt"]:checked')||{value:c.pt||"std"}).value,notes:$("#cNotes").value,tica:rk.tica,wcf:rk.wcf,loof:rk.loof};
+    const v={id:c.id,nom:$("#cNom").value.trim(),sexe:$("#cSexe").value,naiss:$("#cNaiss").value,couleur:$("#cCoul").value.trim(),statut:$("#cStat").value,reg:"",regs:"",puce:$("#cPuce").value.trim(),race:$("#cRace").value,pt:$("#cPtBox").hidden?"std":(document.querySelector('input[name="cPt"]:checked')||{value:c.pt||"std"}).value,notes:$("#cNotes").value,tica:rk.tica,wcf:rk.wcf,loof:rk.loof,res:((ELEV.cats.find(x=>x.id===c.id)||{}).res)||[]};
     v.poly=v.pt!=="std";
     {const R=regRead().filter(r=>r[1]);v.regs=R.length?JSON.stringify(R):"";const t=R.find(r=>r[0]==="TICA");v.reg=t?t[1]:""}
     if(!v.nom){toast("Donne un nom au chat");$("#cNom").focus();return}
@@ -1002,6 +1063,7 @@ let openK=null,lastFocus=null;
 function openSheet(k){
   const s=byKey[k];if(!s)return;openK=k;lastFocus=document.activeElement;
   const p=PLAN[k]||{};const c=p.checks||{};
+  const icLine=(!s.x&&(s.ic||p.ic))?`<div class="alert a-m" style="margin-top:6px">📝 ${esc(closeTxt(s))}</div>`:"";
   let alert;
   if(s.x)alert=`<div class="alert a-no">Cette expo est annulée d'après le calendrier officiel.</div>`;
   else if(isStd())alert=s.f==="Salon"?`<div class="alert a-m">Salon : la fédération n'est pas encore annoncée.</div>`:s.f==="Indépendant"?`<div class="alert a-ok">Club indépendant : ton Maine Coon standard peut y être exposé. Confirme avec le club que son pedigree est accepté avant de t'inscrire.</div>`:`<div class="alert a-ok">Expo ${esc(s.f)} : ton Maine Coon standard peut concourir. Vérifie avec le club les papiers demandés (pedigree reconnu, vaccins).</div>`;
@@ -1019,7 +1081,7 @@ function openSheet(k){
    <div class="grab"></div>
    <div class="shhead"><div><div class="muted mono" style="font-size:.72rem;text-transform:uppercase;letter-spacing:.06em">${cc(s.p)} ${esc(s.f)} · ${esc(pname(s.p))}</div><h2 id="shT">${nt(esc(s.cl))}</h2><div class="muted">${dlong(s)}</div></div>
    <button type="button" class="iconbtn" id="close" aria-label="Fermer"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
-   <div class="shbody">${alert}${s.img?`<figure class="poster"><a href="${esc(s.img)}" target="_blank" rel="noopener"><img class="posterimg" src="${esc(s.img)}" alt="Affiche de l'expo" loading="lazy"></a><figcaption><a href="${esc(s.img)}" target="_blank" rel="noopener">Voir l'affiche en grand ↗</a>${s.af?` · <a href="${esc(s.af)}" target="_blank" rel="noopener">sur Facebook ↗</a>`:""}</figcaption></figure>`:s.af?`<p class="poster"><a href="${esc(s.af)}" target="_blank" rel="noopener">🖼️ Voir l'affiche de l'expo sur Facebook ↗</a></p>`:""}
+   <div class="shbody">${alert}${icLine}${s.img?`<figure class="poster"><a href="${esc(s.img)}" target="_blank" rel="noopener"><img class="posterimg" src="${esc(s.img)}" alt="Affiche de l'expo" loading="lazy"></a><figcaption><a href="${esc(s.img)}" target="_blank" rel="noopener">Voir l'affiche en grand ↗</a>${s.af?` · <a href="${esc(s.af)}" target="_blank" rel="noopener">sur Facebook ↗</a>`:""}</figcaption></figure>`:s.af?`<p class="poster"><a href="${esc(s.af)}" target="_blank" rel="noopener">🖼️ Voir l'affiche de l'expo sur Facebook ↗</a></p>`:""}
     <dl class="kv"><dt>Ville</dt><dd>${nt(esc(s.v))}</dd><dt>Pays</dt><dd>${esc(pname(s.p))}</dd>${s.l?`<dt>Lieu</dt><dd>${nt(esc(s.l))}</dd>`:""}<dt>Adresse</dt><dd>${s.a?`${nt(esc(s.a))}<div class="addrline"><span class="chip ${s.q==="ok"?"c-ok":"c-m"}">${s.q==="ok"?"Confirmée pour cette expo":s.q==="hab"?"Lieu habituel du club, à confirmer":"Probable, à confirmer"}</span>${s.src?(/^https?:/.test(s.src)?`<a href="${esc(s.src)}" target="_blank" rel="noopener">Source</a>`:`<span class="muted" style="font-size:.82rem">${esc(s.src)}</span>`):""}<button type="button" class="linkbtn" id="cpy">Copier</button></div>`:`<span class="muted">Pas encore publiée. Elle figurera sur l'affiche du club ou la fiche officielle.</span>`}</dd>${s.km!=null?`<dt>Distance</dt><dd>${kmTxt(s)} depuis ${DEP.home?"chez toi":esc(DEP.n)} (${s.m==="avion"?"vol d'oiseau":"estimation, "+esc(s.m)})</dd>`:""}${s.fmt&&!s.x?`<dt>Format</dt><dd>Expo ${esc(s.fmt.toLowerCase())}</dd>`:""}${s.ct?`<dt>Contact</dt><dd class="ctc">${ctLinks(s.ct)}</dd>`:""}${s.r?`<dt>À savoir</dt><dd>${esc(s.r)}</dd>`:""}</dl>
     <div class="actions">${s.u?`<a class="btn pri" href="${esc(s.u)}" target="_blank" rel="noopener"><svg viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 01-1 1H5a1 1 0 01-1-1V7a1 1 0 011-1h5"/></svg>Fiche officielle</a>`:""}
      <button type="button" class="btn" id="itin" aria-expanded="false" aria-controls="itinBox"><svg viewBox="0 0 24 24"><path d="M12 21s-7-6.2-7-11a7 7 0 0114 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>Itinéraire</button>
@@ -1034,7 +1096,7 @@ function openSheet(k){
       <div class="origrow"><input id="orig" type="text" placeholder="Ex. Grand-Place 1, 1000 Bruxelles" value="${esc(lastOrig)}"><a class="btn pri" id="origGo" href="${lastOrig?G+"&origin="+encodeURIComponent(lastOrig):"#"}" target="_blank" rel="noopener"${lastOrig?"":' aria-disabled="true"'}>Y aller</a></div></form>
     </div>
     ${clubSheetSec(k)}<section><h3 style="margin-bottom:8px">Dans mon planning</h3><div class="status3" role="group" aria-label="Statut">${[["interesse","Intéressé"],["peutetre","Peut-être"],["inscrit","Inscrit"]].map(([v,t])=>`<button type="button" data-st="${v}" aria-pressed="${p.status===v}">${t}</button>`).join("")}</div><p class="rline" id="rline">${rText(s,p.status)}</p>${calRow(s,p.status)}</section>
-    <section${p.status?"":" hidden"} id="prep"><h3 style="margin-bottom:4px">Préparation</h3><div class="checks">${CHECKS.map(([ck,t])=>`<label for="ck-${ck}"><input type="checkbox" id="ck-${ck}" data-ck="${ck}"${c[ck]?" checked":""}>${t}</label>`).join("")}</div>
+    <section${p.status?"":" hidden"} id="prep"><h3 style="margin-bottom:4px">Préparation</h3><p class="muted" id="clotTxt" style="margin:0 0 6px;font-size:.88rem">📝 ${closeTxt(s)}</p><label for="icIn" class="muted" style="display:block;margin:0 0 4px;font-size:.85rem">Date de clôture des inscriptions (si tu la connais, par l'affiche ou le club)</label><input id="icIn" class="tinput" type="date" value="${esc(p.ic||s.ic||"")}" style="margin-bottom:8px"><div class="checks">${CHECKS.map(([ck,t])=>`<label for="ck-${ck}"><input type="checkbox" id="ck-${ck}" data-ck="${ck}"${c[ck]?" checked":""}>${t}</label>`).join("")}</div>
      <label for="hotel" class="muted" style="display:block;margin:8px 0 4px">Hébergement (nom et/ou adresse)</label><input id="hotel" class="tinput" type="text" placeholder="Ex. Ibis Ath, Rue de Pintamont 1, 7800 Ath" value="${esc(p.hotel||"")}"><div id="hotelMap" class="places"></div>
      <label for="note" class="muted" style="display:block;margin:10px 0 4px">Mes notes</label><textarea id="note" placeholder="Covoiturage, juges à voir… Une adresse ou un hôtel par ligne sera localisé.">${esc(p.note||"")}</textarea><div id="notePlaces" class="places"></div></section>
    </div></div>`;
@@ -1053,6 +1115,7 @@ function openSheet(k){
   const drawPlaces=()=>{const h=$("#hotel").value.trim();$("#hotelMap").innerHTML=h?mapLink(h,"Voir l'hébergement sur Google Maps"):"";const L=placesIn($("#note").value);$("#notePlaces").innerHTML=L.length?`<div class="muted" style="font-size:.8rem;margin-top:6px">Lieux repérés dans tes notes</div>`+L.map(x=>mapLink(x,x)).join(""):""};
   drawPlaces();
   $("#note").addEventListener("input",e=>{const q=PLAN[k]||(PLAN[k]={});q.note=e.target.value;saveSoon();drawPlaces()});
+  {const ic=$("#icIn");if(ic)ic.addEventListener("change",()=>{const q=PLAN[k]||(PLAN[k]={});if(ic.value&&ic.value!==s.ic)q.ic=ic.value;else delete q.ic;savePlan();$("#clotTxt").textContent="📝 "+closeTxt(s);$("#rline").textContent=rText(s,(PLAN[k]||{}).status);render()})}
   $("#hotel").addEventListener("input",e=>{const q=PLAN[k]||(PLAN[k]={});q.hotel=e.target.value;saveSoon();drawPlaces()});
   $("#saveDrive").addEventListener("click",()=>openDrive(s));
   bindClubSheet(sc,k);
@@ -1766,14 +1829,19 @@ licGate();licRecheck().then(()=>{showsSync();syncNow();instPing()});addEventList
 
 <style>
 @media (max-width:899px){.tabbar{display:none!important}}
-#edgeTab{position:fixed;right:0;top:42%;z-index:900;width:20px;height:120px;border:0;border-radius:14px 0 0 14px;background:linear-gradient(180deg,#f7a046,#ec6c12);box-shadow:-2px 2px 10px rgba(0,0,0,.25);cursor:pointer;padding:0;display:flex;align-items:center;justify-content:center;touch-action:none}
-#edgeTab::after{content:"";width:4px;height:44px;border-radius:2px;background:rgba(255,255,255,.85)}
+#edgeTab{position:fixed;right:0;top:42%;z-index:900;width:11px;height:92px;border:0;border-radius:10px 0 0 10px;opacity:.88;background:linear-gradient(180deg,#f7a046,#ec6c12);box-shadow:-2px 2px 10px rgba(0,0,0,.25);cursor:pointer;padding:0;display:flex;align-items:center;justify-content:center;touch-action:none}
+#edgeTab::after{content:"";width:3px;height:34px;border-radius:2px;background:rgba(255,255,255,.85)}#edgeTab::before{content:"";position:absolute;top:-12px;bottom:-12px;right:0;left:-16px}
 #edgeTab .eb{position:absolute;top:-8px;left:-10px;min-width:20px;height:20px;padding:0 5px;border-radius:10px;background:#d6332f;color:#fff;font:700 .72rem/20px system-ui,sans-serif;text-align:center}
 @media (min-width:900px){#edgeTab,#edgeOv,#edgeP{display:none!important}}
 #edgeOv{position:fixed;inset:0;z-index:950;background:rgba(0,0,0,.25);opacity:0;pointer-events:none;transition:opacity .2s}
 #edgeOv.on{opacity:1;pointer-events:auto}
 #edgeP{position:fixed;right:10px;top:50%;z-index:960;transform:translate(130%,-50%);transition:transform .25s cubic-bezier(.2,.8,.2,1);width:132px;max-height:calc(100% - 40px);overflow-y:auto;padding:16px 8px;border-radius:30px;background:rgba(250,246,242,.96);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);box-shadow:0 12px 40px rgba(0,0,0,.28);display:flex;flex-direction:column;gap:12px;align-items:center}
 #edgeP.on{transform:translate(0,-50%)}
+.modeseg button{min-width:0;padding:13px 6px!important}
+.zseg{gap:10px!important;flex-wrap:nowrap!important;justify-content:center}.zseg>.ezwrap{flex:1 1 0;max-width:230px;min-width:0}.zseg>.ezwrap:first-child .ezmenu{left:0;right:auto;transform:none}.zseg .ezbtn{width:100%;justify-content:center;font-size:1.05rem!important;padding:13px 10px!important;border-width:2px!important;white-space:nowrap}
+.racesel{display:block;margin:6px 0 2px}.racesel select{width:100%}
+.alertc .alh{margin:10px 0 6px;font-weight:700;font-size:.92rem}.alertc .alp{margin:6px 0;font-size:.88rem}.alkm{font:inherit;font-size:.85rem;padding:4px 6px;border-radius:8px;border:1px solid var(--line);background:var(--surface2,var(--surface));color:inherit}
+.reslist{display:flex;flex-direction:column;gap:6px;margin-bottom:8px}.resrow{display:flex;justify-content:space-between;gap:8px;align-items:flex-start;padding:8px 10px;border:1px solid var(--line);border-radius:12px;background:var(--surface2,var(--surface))}.resadd>summary{list-style:none;display:inline-flex;cursor:pointer}.resadd>summary::-webkit-details-marker{display:none}
 #edgeP button{border:0;background:none;display:flex;flex-direction:column;align-items:center;gap:6px;cursor:pointer;font:600 .82rem/1.1 inherit;color:#3a2a20;padding:2px;position:relative}
 #edgeP .ec{width:68px;height:68px;border-radius:22px;background:#fff;display:grid;place-items:center;box-shadow:0 3px 10px rgba(0,0,0,.12);color:var(--tc,#ec6c12)}
 #edgeP .ec svg{width:32px;height:32px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
