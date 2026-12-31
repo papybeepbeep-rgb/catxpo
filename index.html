@@ -396,7 +396,7 @@ const DOW=["lun","mar","mer","jeu","ven","sam","dim"];
 const pd=s=>{const[y,m,d]=s.split("-").map(Number);return new Date(y,m-1,d)};
 const iso=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
 const TODAY=iso(new Date());
-const APP_VERSION="12.53",APP_UPDATED="31/12/2026";
+const APP_VERSION="12.54",APP_UPDATED="31/12/2026";
 const FIVE=["Belgique","France","Pays-Bas","Allemagne","Angleterre"];const STD4=["Belgique","France","Allemagne","Pays-Bas"];
 const isStd=()=>UI.mode==="std";const MYC=()=>isStd()?STD4:FIVE;const myLbl=()=>isStd()?"Mes 4 pays":"Mes 5 pays";
 const NAME={"Pays-Bas":"Hollande"};
@@ -826,8 +826,8 @@ function abo(){const st=licState(),D=UI.adraft||{};
    <label class="full">Pays (facultatif)<input id="apays" autocomplete="country-name" value="${esc(D.pays||"")}"></label>
    <label class="full">Message (facultatif)<textarea id="amsg" rows="3" placeholder="Une question avant de t'abonner ?">${esc(D.msg||"")}</textarea></label>
   </div><p class="licerr" id="aerr" role="alert" style="margin:8px 0 0;color:var(--no);font-size:.88rem"></p>
-  <div class="actions" style="margin-top:8px"><button type="button" class="btn pri" id="asend" style="--k:var(--t-abo)">Envoyer ma demande</button><button type="button" class="btn" id="acopy">Copier ma demande</button></div>
-  <p class="muted" style="margin:10px 0 0;font-size:.82rem">« Envoyer » ouvre ta boîte mail avec la demande prête. Tu peux aussi écrire directement à <b class="sel notranslate" translate="no">${esc(CONTACT_EMAIL)}</b>.</p></section>`}
+  <div class="actions" style="margin-top:8px"><button type="button" class="btn pri" id="asend" style="--k:var(--t-abo)">📧 Envoyer avec Gmail</button><button type="button" class="btn" id="aother">Autre appli mail</button><button type="button" class="btn" id="acopy">Copier ma demande</button></div>
+  <p class="muted" style="margin:10px 0 0;font-size:.82rem">« Envoyer avec Gmail » ouvre Gmail avec ta demande prête, sujet « ${esc(ABO_SUJET)} » : il te reste à appuyer sur Envoyer. Tu peux aussi écrire directement à <b class="sel notranslate" translate="no">${esc(CONTACT_EMAIL)}</b> avec ce sujet.</p></section>`}
   ${has?"":`<section class="card"><h3>Comment ça marche</h3><ol class="abosteps">${payUrl()?`<li><span>Tu paies ${LIC_PRICE} avec le bouton PayPal.</span></li><li><span>Tu reçois par e-mail ton code personnel`:`<li><span>Tu envoies ta demande avec le formulaire ci-dessus.</span></li><li><span>Tu reçois par e-mail la façon de payer (${LIC_PRICE}), puis ton code personnel`} (il commence par <b class="notranslate" translate="no">CATX</b>).</span></li><li><span>Tu touches « J'ai un code : l'entrer », tu tapes ton code et c'est actif.</span></li></ol></section>`}`}
 function bindAbo(){const f=["#anom","#amail","#aelev","#apays","#amsg"];if(!$("#asend"))return;
   const g=()=>({nom:$("#anom").value.trim(),mail:$("#amail").value.trim(),elev:$("#aelev").value.trim(),pays:$("#apays").value.trim(),msg:$("#amsg").value.trim()});
@@ -835,12 +835,15 @@ function bindAbo(){const f=["#anom","#amail","#aelev","#apays","#amsg"];if(!$("#
   const st=licState();const etat=st.kind==="trial"?`essai gratuit, ${st.left} j restants`:st.kind==="expired"?"abonnement expiré":st.kind==="locked"?"essai terminé":st.kind;
   const txt=d=>`Bonjour,\n\nJe souhaite m'abonner à Catxpo (${LIC_PRICE}).\n\nNom : ${d.nom}\nE-mail : ${d.mail}${d.elev?"\nÉlevage : "+d.elev:""}${d.pays?"\nPays : "+d.pays:""}${d.msg?"\n\n"+d.msg:""}\n\n— Catxpo ${APP_VERSION} · ${etat}`;
   const ok=d=>{const e=$("#aerr");if(!d.nom){e.textContent="Indique ton nom.";$("#anom").focus();return false}if(!/^\S+@\S+\.\S+$/.test(d.mail)){e.textContent="Indique une adresse e-mail correcte pour recevoir ton code.";$("#amail").focus();return false}e.textContent="";return true};
-  $("#asend").addEventListener("click",()=>{const d=g();if(!ok(d))return;location.href=`mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent("[Catxpo] Demande d'abonnement")}&body=${encodeURIComponent(txt(d))}`;toast("Ta boîte mail s'ouvre avec ta demande")});
-  $("#acopy").addEventListener("click",()=>{const d=g();if(!ok(d))return;const t="Sujet : [Catxpo] Demande d'abonnement\n\n"+txt(d);(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>toast("Demande copiée")).catch(()=>{$("#amsg").select();toast("Sélectionne et copie le texte")})});
+  $("#asend").addEventListener("click",()=>{const d=g();if(!ok(d))return;window.open(gmailUrl(ABO_SUJET,txt(d)),"_blank","noopener");toast("Gmail s'ouvre avec ta demande : appuie sur Envoyer")});
+  $("#aother").addEventListener("click",()=>{const d=g();if(!ok(d))return;location.href=`mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent(ABO_SUJET)}&body=${encodeURIComponent(txt(d))}`;toast("Ta boîte mail s'ouvre avec ta demande")});
+  $("#acopy").addEventListener("click",()=>{const d=g();if(!ok(d))return;const t="À : "+CONTACT_EMAIL+"\nSujet : "+ABO_SUJET+"\n\n"+txt(d);(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>toast("Demande copiée")).catch(()=>{$("#amsg").select();toast("Sélectionne et copie le texte")})});
 }
 
 // ---------- Nous contacter ----------
-const CONTACT_EMAIL="appxpo.app@gmail.com";   // adresse qui reçoit les messages (à remplir)
+const CONTACT_EMAIL="appxpo.app@gmail.com";
+const ABO_SUJET="Demande d'abonnement à Catxpo";
+const gmailUrl=(su,body)=>"https://mail.google.com/mail/?view=cm&fs=1&to="+encodeURIComponent(CONTACT_EMAIL)+"&su="+encodeURIComponent(su)+(body?"&body="+encodeURIComponent(body):"");   // adresse qui reçoit les messages (à remplir)
 const CONTACT_FB="";      // lien de la page Facebook (facultatif)
 const CSUJ=["Une expo manque dans l'agenda","Une date ou une info est fausse","Question sur l'app","Idée ou suggestion","Autre"];
 function contact(){
@@ -1564,7 +1567,7 @@ function licGate(force){let o=$("#licov");const st=licState();const block=["lock
   <button type="button" class="btn pri" id="licok">Activer</button>
   <p class="muted licbuy">Pas encore de code ? Abonnement : <b>${LIC_PRICE}</b>.${payUrl()?" Paie avec PayPal : ton code t'est envoyé par e-mail.":CONTACT_EMAIL?` Écris à <b>${esc(CONTACT_EMAIL)}</b> pour l'obtenir.`:""}</p>
   ${payUrl()?`<a class="btn pri" href="${payUrl()}" target="_blank" rel="noopener" style="background:#0070ba;border-color:#0070ba;color:#fff;margin-bottom:8px">💳 Payer 15 € avec PayPal</a>`:""}
-  ${CONTACT_EMAIL?`<a class="btn" href="mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent("[Catxpo] Abonnement")}">Demander un code</a>`:""}
+  ${CONTACT_EMAIL?`<a class="btn" href="${gmailUrl(ABO_SUJET,"Bonjour,\n\nJe souhaite m'abonner à Catxpo ("+LIC_PRICE+").\n\nNom : \nE-mail : \n")}" target="_blank" rel="noopener">📧 Demander un code avec Gmail</a>`:""}
   ${block?"":`<button type="button" class="btn" id="licx">Fermer</button>`}</div>`;
   const go=async()=>{const b=$("#licok");b.disabled=true;b.textContent="Vérification…";const err=await licActivate($("#liccode").value);b.disabled=false;b.textContent="Activer";if(err){$("#licerr").textContent=err;return}const L=licLoad();delete L.lost;licSave(L);o.remove();syncNow();instPing();toast(L.kind==="createur"?"Accès créateur activé":"Abonnement activé, merci !");render()};
   $("#licok").onclick=go;const rt=$("#licretry");if(rt)rt.onclick=async()=>{rt.textContent="Vérification…";await licRecheck();licGate();const r2=$("#licretry");if(r2)r2.textContent="Réessayer";};$("#liccode").addEventListener("keydown",e=>{if(e.key==="Enter")go()});const x=$("#licx");if(x)x.onclick=()=>o.remove()}
