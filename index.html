@@ -396,7 +396,7 @@ const DOW=["lun","mar","mer","jeu","ven","sam","dim"];
 const pd=s=>{const[y,m,d]=s.split("-").map(Number);return new Date(y,m-1,d)};
 const iso=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
 const TODAY=iso(new Date());
-const APP_VERSION="12.52",APP_UPDATED="31/12/2026";
+const APP_VERSION="12.53",APP_UPDATED="31/12/2026";
 const FIVE=["Belgique","France","Pays-Bas","Allemagne","Angleterre"];const STD4=["Belgique","France","Allemagne","Pays-Bas"];
 const isStd=()=>UI.mode==="std";const MYC=()=>isStd()?STD4:FIVE;const myLbl=()=>isStd()?"Mes 4 pays":"Mes 5 pays";
 const NAME={"Pays-Bas":"Hollande"};
@@ -801,7 +801,7 @@ function render(){
 // ---------- Abonnement ----------
 const PAYPAL_ME="";   // nom PayPal.Me, ex. "catxpo" pour https://paypal.me/catxpo (vide = bouton caché)
 const PAYPAL_MONTANT="15EUR";
-const PAYPAL_EMAIL="catxpo.app@gmail.com";  // adresse du compte PayPal qui reçoit l'argent (utilisée si PAYPAL_ME est vide)
+const PAYPAL_EMAIL="appxpo.app@gmail.com";  // adresse du compte PayPal qui reçoit l'argent (utilisée si PAYPAL_ME est vide)
 function payUrl(){if(PAYPAL_ME)return`https://paypal.me/${encodeURIComponent(PAYPAL_ME)}/${PAYPAL_MONTANT}`;if(!PAYPAL_EMAIL)return"";
   const q=new URLSearchParams({cmd:"_xclick",business:PAYPAL_EMAIL,item_name:"Abonnement Catxpo (1 an)",amount:"15.00",currency_code:"EUR",no_shipping:"1",no_note:"0",cn:"Ton nom (et ton e-mail si différent de PayPal)",lc:"FR"});return"https://www.paypal.com/cgi-bin/webscr?"+q}
 function payCard(){const u=payUrl();if(!u)return"";
@@ -840,7 +840,7 @@ function bindAbo(){const f=["#anom","#amail","#aelev","#apays","#amsg"];if(!$("#
 }
 
 // ---------- Nous contacter ----------
-const CONTACT_EMAIL="catxpo.app@gmail.com";   // adresse qui reçoit les messages (à remplir)
+const CONTACT_EMAIL="appxpo.app@gmail.com";   // adresse qui reçoit les messages (à remplir)
 const CONTACT_FB="";      // lien de la page Facebook (facultatif)
 const CSUJ=["Une expo manque dans l'agenda","Une date ou une info est fausse","Question sur l'app","Idée ou suggestion","Autre"];
 function contact(){
