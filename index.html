@@ -575,14 +575,14 @@ function resBox(id){const box=document.getElementById("cRes");const c=ELEV.cats.
   const shows=[...new Set(Object.keys(PLAN).map(k=>byKey[k]).filter(Boolean).map(s=>`${s.v.split(",")[0]} (${s.d1||""})`))];
   box.innerHTML=`<h3 style="margin:6px 0 4px">🏆 Résultats en expo</h3><p class="muted" style="margin:0 0 8px;font-size:.85rem">${L.length?`${L.length} résultat${L.length>1?"s":""}${pts?` · ${pts.toLocaleString("fr-BE")} points au total`:""}`:"Note ici les titres, certificats, nominations et points obtenus à chaque expo."}</p>
    ${L.length?`<div class="reslist">${L.map(r=>`<div class="resrow"><div><b>${esc(r.ti||"Résultat")}</b>${r.pt?` · ${esc(r.pt)} pts`:""}<div class="muted" style="font-size:.8rem">${r.d?esc(new Date(r.d+"T12:00").toLocaleDateString("fr-BE",{day:"numeric",month:"short",year:"numeric"})):""}${r.e?" · "+esc(r.e):""}${r.f?" · "+esc(r.f):""}${r.n?"<br>"+esc(r.n):""}</div></div><button type="button" class="iconbtn" data-resdel="${esc(r.id)}" aria-label="Supprimer ce résultat">✕</button></div>`).join("")}</div>`:""}
-   <details class="resadd"${L.length?"":" open"}><summary class="btn">➕ Ajouter un résultat</summary><div class="ef" style="margin-top:8px">
+   <details class="resadd"${L.length?"":" open"}><summary class="btn">➕ Ajouter un résultat</summary><div class="ef resform">
    <label>Date<input id="rD" type="date" value="${TODAY}"></label>
    <label>Fédération<select id="rF">${RES_FEDS.map(f=>`<option>${f}</option>`).join("")}</select></label>
    <label class="full">Expo<input id="rE" list="rEl" placeholder="Ville de l'expo, club…"><datalist id="rEl">${shows.map(x=>`<option value="${esc(x)}">`).join("")}</datalist></label>
    <label class="full">Résultat / titre<input id="rT" placeholder="Ex. Ex 1, CAC, CACIB, Best in Show, finale TICA, Champion…"></label>
    <label>Points<input id="rP" type="number" inputmode="decimal" min="0" step="any" placeholder="ex. 150"></label>
    <label class="full">Remarque<input id="rN" placeholder="Juge, nomination, commentaire…"></label>
-   <button type="button" class="btn elev full" id="rAdd">Enregistrer ce résultat</button></div></details>`;
+   <button type="button" class="btn resok" id="rAdd">✅ Enregistrer ce résultat</button></div></details>`;
   box.querySelectorAll("[data-resdel]").forEach(b=>b.addEventListener("click",()=>{if(!confirm("Supprimer ce résultat ?"))return;c.res=(c.res||[]).filter(r=>r.id!==b.dataset.resdel);saveElev();resBox(id);render()}));
   const a=box.querySelector("#rAdd");if(a)a.addEventListener("click",()=>{const g=i=>box.querySelector(i).value.trim();const r={id:Math.random().toString(36).slice(2,10),d:g("#rD"),f:g("#rF"),e:g("#rE"),ti:g("#rT"),pt:g("#rP"),n:g("#rN")};
     if(!r.ti&&!r.pt){toast("Indique au moins le résultat ou les points");box.querySelector("#rT").focus();return}
@@ -693,10 +693,10 @@ function bindExplore(){
   document.querySelectorAll("[data-zone]").forEach(b=>b.addEventListener("click",e=>{e.stopPropagation();const z=b.dataset.zone;if(z!=="eu"&&z!=="w"){EZOPEN=false;UI.zone=z;UI.ec="";saveUI();render();return}EZOPEN=EZOPEN===z?false:z;if(EZOPEN)EZEXP=z==="w"?(UI.zone==="w"&&UI.wg&&UI.wg!=="all"?"w"+UI.wg:""):(UI.zone==="5"?"eumes":(UI.zone==="eu"&&UI.ez&&UI.ez!=="all"?"eu"+UI.ez:""));render()}));
   document.querySelectorAll("[data-km]").forEach(b=>b.addEventListener("click",()=>{UI.max=+b.dataset.km;saveUI();render()}));const kc=$("#kmc"),setKm=()=>{const v=Math.round(+kc.value);UI.max=!kc.value||!(v>0)||v>=2500?2500:Math.max(5,v);saveUI();render()};$("#kmok").addEventListener("click",setKm);kc.addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();setKm()}});kc.addEventListener("change",setKm);
   const so=$("#sort");if(so)so.addEventListener("change",e=>{UI.sort=e.target.value;saveUI();render()});
-  $("#hx").addEventListener("change",e=>{UI.hideX=e.target.checked;saveUI();render()});
+  {const hx=$("#hx");if(hx)hx.addEventListener("change",e=>{UI.hideX=e.target.checked;saveUI();render()})}
 }
 const MIN=new Date(2026,9,1),MAX=new Date(2028,0,1);
-function cal(){
+function cal(){UI.hideX=true;
   const N=UI.calN||12;
   const all=filtered().filter(s=>s.d1);const q=UI.q.trim();
   const satOf=d1=>{const d=pd(d1);d.setDate(d.getDate()+(6-((d.getDay()+6)%7)-1));return iso(d)};
@@ -713,7 +713,7 @@ function cal(){
   <div class="fmrow"><label class="fedsel"><span class="muted">Fédération</span><select id="fedSel">${fedOptions()}</select></label><label class="fedsel"><span class="muted">Mois</span><select id="moisSel">${moisOptions()}</select></label></div>
   <div class="seg zseg" role="group" aria-label="Zone">${[["eu","Europe"],["w","Monde"]].map(([v,t])=>v==="5"?`<button type="button" data-zone="${v}" aria-pressed="${UI.zone===v}" class="ztip" aria-describedby="ztipb">${t}<span class="ztipb" id="ztipb" role="tooltip">${MYC().map(p=>`<span class="cc ${kc(p)}">${CODE[p]||esc(p.slice(0,2).toUpperCase())}</span> ${esc(pname(p))}`).join("<br>")}</span></button>`:`${zoneBtn(v,t)}`).join("")}</div>
   <div class="distbox dcen"><span class="muted">Distance max (<b>${UI.max>=2500?"illimitée":UI.max+" km"}</b>)</span><label class="kmin"><input id="kmc" type="number" inputmode="numeric" min="5" max="2400" step="5" placeholder="ex. 250" aria-label="Distance maximum en km" value="${UI.max>=2500?"":UI.max}"> km <button type="button" class="btn kmok" id="kmok">OK</button><button type="button" data-km="2500" class="btn kmunl" aria-pressed="${UI.max>=2500}">Illimitée</button></label></div>
-  <div class="frow"><label class="muted" for="hx" style="display:flex;gap:6px;align-items:center"><input id="hx" type="checkbox"${UI.hideX?" checked":""}> Masquer les annulées</label><span class="muted" id="rc">${all.length} expo${all.length>1?"s":""} · ${esc(zoneSel())}${UI.race&&UI.race!=="all"?" · "+esc((BREEDS.find(b=>b[0]===UI.race)||["",""])[1]):""}</span></div>`;
+  <div class="frow" style="justify-content:center"><span class="muted" id="rc">${all.length} expo${all.length>1?"s":""} · ${esc(zoneSel())}${UI.race&&UI.race!=="all"?" · "+esc((BREEDS.find(b=>b[0]===UI.race)||["",""])[1]):""}</span></div>`;
   let lastM="";
   const emit=(sat,L)=>{const dd=pd(sat),m=MOL[dd.getMonth()]+" "+dd.getFullYear();if(m!==lastM){lastM=m;h+=`<div class="wemonth">${m}</div>`}
     const mine=L.some(s=>PLAN[s.k]&&PLAN[s.k].status);
@@ -1841,7 +1841,7 @@ licGate();licRecheck().then(()=>{showsSync();syncNow();instPing()});addEventList
 .zseg{gap:10px!important;flex-wrap:nowrap!important;justify-content:center}.zseg>.ezwrap{flex:1 1 0;max-width:230px;min-width:0}.zseg>.ezwrap:first-child .ezmenu{left:0;right:auto;transform:none}.zseg .ezbtn{width:100%;justify-content:center;font-size:1.05rem!important;padding:13px 10px!important;border-width:2px!important;white-space:nowrap}
 .racesel{display:block;margin:6px 0 2px}.racesel select{width:100%}
 .alertc .alh{margin:10px 0 6px;font-weight:700;font-size:.92rem}.alertc .alp{margin:6px 0;font-size:.88rem}.alkm{font:inherit;font-size:.85rem;padding:4px 6px;border-radius:8px;border:1px solid var(--line);background:var(--surface2,var(--surface));color:inherit}
-.reslist{display:flex;flex-direction:column;gap:6px;margin-bottom:8px}.resrow{display:flex;justify-content:space-between;gap:8px;align-items:flex-start;padding:8px 10px;border:1px solid var(--line);border-radius:12px;background:var(--surface2,var(--surface))}.resadd>summary{list-style:none;display:inline-flex;cursor:pointer}.resadd>summary::-webkit-details-marker{display:none}
+.reslist{display:flex;flex-direction:column;gap:6px;margin-bottom:8px}.resrow{display:flex;justify-content:space-between;gap:8px;align-items:flex-start;padding:8px 10px;border:1px solid var(--line);border-radius:12px;background:var(--surface2,var(--surface))}.resform{margin-top:8px;padding:12px;border:2px solid var(--ok);border-radius:14px;background:var(--ok-soft)}.resok{grid-column:1/-1;width:100%;justify-content:center;background:var(--ok)!important;border-color:var(--ok)!important;color:#fff!important;font-weight:700;padding:13px!important;font-size:1rem}.resadd>summary{list-style:none;display:inline-flex;cursor:pointer}.resadd>summary::-webkit-details-marker{display:none}
 #edgeP button{border:0;background:none;display:flex;flex-direction:column;align-items:center;gap:6px;cursor:pointer;font:600 .82rem/1.1 inherit;color:#3a2a20;padding:2px;position:relative}
 #edgeP .ec{width:68px;height:68px;border-radius:22px;background:#fff;display:grid;place-items:center;box-shadow:0 3px 10px rgba(0,0,0,.12);color:var(--tc,#ec6c12)}
 #edgeP .ec svg{width:32px;height:32px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
@@ -1873,9 +1873,9 @@ licGate();licRecheck().then(()=>{showsSync();syncNow();instPing()});addEventList
  addEventListener("keydown",e=>{if(e.key==="Escape")close()});
  // glisser à gauche / à droite pour changer de page
  let gx=null,gy=0,gt=0,ok=false;
- function blocked(el){for(let n=el;n&&n!==document.body;n=n.parentElement){if(n.id==="edgeP"||n.id==="splash"||n.matches&&n.matches("input,textarea,select,[contenteditable],.ezmenu,.modal,[role=dialog],#licov"))return true;
+ function blocked(el){for(let n=el;n&&n!==document.body;n=n.parentElement){if(n.id==="edgeP"||n.id==="splash"||n.matches&&(n.matches(".ezmenu,.modal,[role=dialog],#licov,input[type=range]")||(n.matches("input,textarea,select,[contenteditable]")&&n===document.activeElement)))return true;
    const cs=getComputedStyle(n);if((cs.overflowX==="auto"||cs.overflowX==="scroll")&&n.scrollWidth>n.clientWidth+4)return true}return false}
- addEventListener("touchstart",e=>{if(e.touches.length!==1){gx=null;return}const t=e.touches[0];if(t.clientX>innerWidth-28||t.clientX<16||P.classList.contains("on")||document.querySelector("#licov")||blocked(e.target)){gx=null;return}gx=t.clientX;gy=t.clientY;gt=Date.now()},{passive:true});
+ addEventListener("touchstart",e=>{if(e.touches.length!==1){gx=null;return}const t=e.touches[0];{const ae=document.activeElement;if(ae&&ae.matches&&ae.matches("input:not([type=checkbox]):not([type=radio]),textarea,[contenteditable]")){gx=null;return}}if(t.clientX>innerWidth-28||t.clientX<16||P.classList.contains("on")||document.querySelector("#licov")||blocked(e.target)){gx=null;return}gx=t.clientX;gy=t.clientY;gt=Date.now()},{passive:true});
  addEventListener("touchend",e=>{if(gx==null)return;const t=e.changedTouches[0],dx=t.clientX-gx,dy=t.clientY-gy;gx=null;
    if(Math.abs(dx)<70||Math.abs(dx)<Math.abs(dy)*2||Date.now()-gt>700)return;
    const L=btns(),i=L.findIndex(b=>b.dataset.v===view);if(i<0)return;const n=L.length;if(n<2)return;const j=((dx<0?i+1:i-1)+n)%n;
