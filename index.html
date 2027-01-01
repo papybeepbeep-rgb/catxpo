@@ -353,7 +353,8 @@ html,body{margin:0}.app{height:100vh;height:100dvh}input,select,textarea{font-si
 .chbig{display:flex;align-items:center;gap:12px;width:100%;margin:0 0 14px;padding:14px 16px;border-radius:16px;border:0;cursor:pointer;font:inherit;text-align:left;color:#fff;background:linear-gradient(100deg,var(--t-elev),color-mix(in srgb,var(--t-elev) 70%,#b14a05));box-shadow:0 4px 14px color-mix(in srgb,var(--t-elev) 35%,transparent)}
 .chbig .chbi{font-size:1.9rem;line-height:1}.chbig .chbt{display:flex;flex-direction:column;flex:1;min-width:0}.chbig .chbt b{font-size:1.15rem}.chbig .chbt small{font-size:.82rem;opacity:.92}
 .chbig .cnew{background:#fff;color:#b14a05}.chbig .chba{font-size:1.6rem;opacity:.9}
-</style>
+
+.payopt{border:1px solid var(--line);border-radius:14px;padding:14px;margin-top:10px}.pplogo{display:block;box-sizing:content-box;background:#fff;padding:5px 8px;border-radius:8px;margin:0 0 6px -8px}.payopt h4{margin:0 0 4px;font-size:1rem}.payopt p.muted{margin:0 0 10px;font-size:.9rem}.payopt .btn,.virl input{box-sizing:border-box}.payopt .btn{width:100%;justify-content:center}.virl{display:block;font-size:.88rem;font-weight:700}.virl input{display:block;width:100%;margin:5px 0 0;font:inherit;font-size:16px;font-weight:400;padding:11px 12px;border-radius:12px;border:1px solid var(--line);background:transparent;color:inherit}.payopt .licerr{margin:6px 0;min-height:0;color:var(--no);font-size:.88rem;text-align:left}.payh{margin:0 0 4px;font-weight:700;font-size:.92rem}.payq{border:0;padding:0;margin:0 0 10px}.payq legend{padding:0;font-weight:700;font-size:.92rem;margin-bottom:4px}.payq label{display:flex;align-items:center;gap:10px;min-height:44px;font-size:.95rem;cursor:pointer}.payq input{width:20px;height:20px;margin:0;flex:0 0 auto;accent-color:#0070ba}.payopt form{margin:0 0 4px}.virdl{margin:0 0 10px}.virdl div{display:grid;grid-template-columns:1fr auto;column-gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}.virdl dt{grid-column:1;font-size:.8rem;opacity:.75}.virdl dd{grid-column:1;margin:0;font-weight:700;overflow-wrap:anywhere}.virdl .linkbtn{grid-column:2;grid-row:1/3;min-height:44px;padding:0 8px}.virimp{margin:0 0 8px}</style>
 </head>
 <body>
 
@@ -396,7 +397,7 @@ const DOW=["lun","mar","mer","jeu","ven","sam","dim"];
 const pd=s=>{const[y,m,d]=s.split("-").map(Number);return new Date(y,m-1,d)};
 const iso=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
 const TODAY=iso(new Date());
-const APP_VERSION="12.54",APP_UPDATED="31/12/2026";
+const APP_VERSION="1.01",APP_UPDATED="01/01/2027";
 const FIVE=["Belgique","France","Pays-Bas","Allemagne","Angleterre"];const STD4=["Belgique","France","Allemagne","Pays-Bas"];
 const isStd=()=>UI.mode==="std";const MYC=()=>isStd()?STD4:FIVE;const myLbl=()=>isStd()?"Mes 4 pays":"Mes 5 pays";
 const NAME={"Pays-Bas":"Hollande"};
@@ -802,12 +803,36 @@ function render(){
 const PAYPAL_ME="";   // nom PayPal.Me, ex. "catxpo" pour https://paypal.me/catxpo (vide = bouton caché)
 const PAYPAL_MONTANT="15EUR";
 const PAYPAL_EMAIL="appxpo.app@gmail.com";  // adresse du compte PayPal qui reçoit l'argent (utilisée si PAYPAL_ME est vide)
-function payUrl(){if(PAYPAL_ME)return`https://paypal.me/${encodeURIComponent(PAYPAL_ME)}/${PAYPAL_MONTANT}`;if(!PAYPAL_EMAIL)return"";
-  const q=new URLSearchParams({cmd:"_xclick",business:PAYPAL_EMAIL,item_name:"Abonnement Catxpo (1 an)",amount:"15.00",currency_code:"EUR",no_shipping:"1",no_note:"0",cn:"Ton nom (et ton e-mail si différent de PayPal)",lc:"FR"});return"https://www.paypal.com/cgi-bin/webscr?"+q}
-function payCard(){const u=payUrl();if(!u)return"";
-  return`<section class="card"><h3>Payer avec PayPal</h3><p class="muted" style="margin:6px 0 10px">Paie ${LIC_PRICE} en toute sécurité avec PayPal ou ta carte bancaire. ${PAYPAL_ME?"<b>Dans le message du paiement, indique ton nom et ton e-mail</b> : on t'envoie ton code dès réception.":"Ton code est envoyé à l'adresse e-mail de ton compte PayPal dès réception du paiement."}</p>
-  <a class="btn pri" href="${u}" target="_blank" rel="noopener" style="--k:#0070ba;background:#0070ba;border-color:#0070ba;color:#fff;justify-content:center">💳 Payer 15 € avec PayPal</a>
-  <p class="muted" style="margin:10px 0 0;font-size:.82rem">Le bouton ouvre la page de paiement sécurisée de PayPal. Ton code arrive par e-mail, en général dans la journée.</p></section>`}
+function payUrl(ref){const plus=ref?" – "+ref:"";if(PAYPAL_ME)return`https://paypal.me/${encodeURIComponent(PAYPAL_ME)}/${PAYPAL_MONTANT}`;if(!PAYPAL_EMAIL)return"";
+  const q=new URLSearchParams({cmd:"_xclick",business:PAYPAL_EMAIL,item_name:"Abonnement Catxpo (1 an)"+plus,...(ref?{item_number:ref}:{}),amount:"15.00",currency_code:"EUR",no_shipping:"1",no_note:"0",cn:"Ton nom (et ton e-mail si différent de PayPal)",lc:"FR"});return"https://www.paypal.com/cgi-bin/webscr?"+q}
+// Paiement : PayPal ou virement. L'adresse où envoyer le code et les coordonnées bancaires passent par le serveur, jamais par ce fichier.
+let VIR=null,PPA=null,PPM="pp",PPN=0;   // virement affiché, autre adresse validée pour PayPal, choix de l'adresse
+const ibanTxt=s=>String(s||"").replace(/(.{4})(?=.)/g,"$1 ");
+function payCard(){return payUrl()||licOn()?`<section class="card"><h3>Payer mon abonnement</h3><p class="muted" style="margin:6px 0 12px">${LIC_PRICE}. Choisis PayPal ou le virement bancaire. Ton code personnel arrive par e-mail dès que le paiement est reçu.</p><div data-pay>${payBox()}</div></section>`:""}
+function payMail(id,btn){return`<form data-pf="${id}" novalidate><label class="virl">E-mail pour recevoir ton code<input type="email" inputmode="email" autocomplete="email" maxlength="120" placeholder="ex. marie@gmail.com" value="${esc((UI.adraft||{}).mail||"")}"></label><p class="licerr" role="alert"></p><button class="btn pri" style="--k:var(--t-abo)">${btn}</button></form>`}
+function payBox(){PPN++;const nt=s=>`<b class="notranslate" translate="no">${esc(s)}</b>`,autre=PPM==="autre",pret=!autre||PPA;
+  const pp=payUrl()?`<div class="payopt"><h4><img class="pplogo" src="https://www.paypalobjects.com/webstatic/en_US/i/buttons/PP_logo_h_200x51.png" alt="PayPal" width="118" height="30" onerror="this.replaceWith('💳 PayPal')"></h4>
+   <fieldset class="payq"><legend>Où veux-tu recevoir ton code ?</legend><label><input type="radio" name="ppm${PPN}" value="pp"${autre?"":" checked"}><span>À l'adresse e-mail de mon compte PayPal</span></label><label><input type="radio" name="ppm${PPN}" value="autre"${autre?" checked":""}><span>À une autre adresse e-mail</span></label></fieldset>
+   ${autre&&!PPA?payMail("pp","Valider cette adresse"):""}${autre&&PPA?`<p class="virimp">✅ Ton code sera envoyé à ${nt(PPA.mail)}. <button type="button" class="linkbtn" data-px="pp">Changer</button></p>`:""}
+   ${pret?`<a class="btn pri" href="${esc(payUrl(autre?PPA.ref:""))}" target="_blank" rel="noopener" style="--k:#0070ba;background:#0070ba;border-color:#0070ba;color:#fff">Payer 15 € avec PayPal</a>`:""}</div>`:"";
+  let v=`<p class="payh">Où veux-tu recevoir ton code ?</p><p class="muted">Écris l'adresse e-mail de ton choix : ton code y sera envoyé. Les coordonnées bancaires s'affichent juste après.</p>${payMail("vir","Voir les coordonnées bancaires")}`;
+  if(VIR){const L=[["Bénéficiaire",VIR.nom,VIR.nom],["IBAN",ibanTxt(VIR.iban),VIR.iban],...(VIR.bic?[["BIC",VIR.bic,VIR.bic]]:[]),["Montant","15,00 €","15,00"],["Communication",VIR.ref,VIR.ref]];
+   v=`<dl class="virdl">${L.map(([k,x,c])=>`<div><dt>${k}</dt><dd class="notranslate sel" translate="no">${esc(x)}</dd><button type="button" class="linkbtn" data-vcp="${esc(c)}" aria-label="Copier : ${k}">Copier</button></div>`).join("")}</dl>
+   <p class="virimp"><b>Recopie bien la communication</b> ${nt(VIR.ref)} : elle permet de retrouver ton paiement.</p>
+   <p class="muted">Ton code sera envoyé à ${nt(VIR.mail)} dès que le virement est arrivé, en général sous 1 à 3 jours ouvrables.</p><button type="button" class="btn" data-px="vir">Changer l'adresse pour mon code</button>`}
+  return pp+(licOn()?`<div class="payopt"><h4>🏦 Virement bancaire</h4>${v}</div>`:"")}
+async function payAsk(moyen,mail){if(!LIC_API)return{msg:"Aperçu : cette étape marche seulement dans l'appli en ligne."};
+  try{const r=await fetch(LIC_API.replace(/\/+$/,"")+"/api/demande",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({device:licDevice(),moyen,email:mail})});const j=await r.json();return j.ok?{...j,mail}:{msg:j.msg||"Pas possible pour l'instant. Réessaie plus tard."}}
+  catch(e){return{msg:"Pas de connexion internet. Réessaie quand ton téléphone est connecté."}}}
+function bindPay(){document.querySelectorAll("[data-pay]").forEach(box=>{
+  const redo=f=>{document.querySelectorAll("[data-pay]").forEach(b=>b.innerHTML=payBox());bindPay();const x=f&&box.querySelector(f);if(x)x.focus()};
+  box.querySelectorAll(".payq input").forEach(r=>{r.onchange=()=>{PPM=r.value;redo(PPM==="autre"&&!PPA?"[data-pf=pp] input":"[value="+PPM+"]")}});
+  box.querySelectorAll("[data-pf]").forEach(f=>f.onsubmit=async e=>{e.preventDefault();const id=f.dataset.pf,m=f.querySelector("input").value.trim().toLowerCase(),er=f.querySelector(".licerr"),k=f.querySelector("button"),t=k.textContent;
+    if(!/^[^\s@<>,;"']+@[^\s@<>,;"']+\.[a-z]{2,}$/i.test(m)){er.textContent="Indique une adresse e-mail correcte.";f.querySelector("input").focus();return}
+    er.textContent="";k.disabled=true;k.textContent="Un instant…";const j=await payAsk(id==="pp"?"paypal":"virement",m);if(j.msg){k.disabled=false;k.textContent=t;er.textContent=j.msg;return}
+    UI.adraft={...(UI.adraft||{}),mail:m};saveUI();if(id==="pp")PPA=j;else VIR=j;redo()});
+  box.querySelectorAll("[data-px]").forEach(b=>b.onclick=()=>{const id=b.dataset.px;if(id==="pp")PPA=null;else VIR=null;redo(`[data-pf=${id}] input`)});
+  box.querySelectorAll("[data-vcp]").forEach(c=>c.onclick=()=>(navigator.clipboard?navigator.clipboard.writeText(c.dataset.vcp):Promise.reject()).then(()=>toast("Copié")).catch(()=>toast("Appuie longtemps sur le texte pour le copier")))})}
 function abo(){const st=licState(),D=UI.adraft||{};
   if(st.kind==="free")return`<div><h2>Abonnement</h2></div><section class="card"><p class="muted">Catxpo est gratuit dans cette version.</p></section>`;
   const t=st.kind==="creator"?"⭐ Accès créateur, sans limite":st.kind==="active"?`✅ Abonnement actif jusqu'au ${fdate(st.exp)}`:st.kind==="trial"?`🎁 Essai gratuit : ${st.left} jour${st.left>1?"s":""} restant${st.left>1?"s":""}`:st.kind==="offline"?"📶 Abonnement à vérifier (connexion internet nécessaire)":st.kind==="expired"?`⛔ Abonnement expiré le ${fdate(st.exp)}`:"⛔ Essai terminé";
@@ -829,7 +854,7 @@ function abo(){const st=licState(),D=UI.adraft||{};
   <div class="actions" style="margin-top:8px"><button type="button" class="btn pri" id="asend" style="--k:var(--t-abo)">📧 Envoyer avec Gmail</button><button type="button" class="btn" id="aother">Autre appli mail</button><button type="button" class="btn" id="acopy">Copier ma demande</button></div>
   <p class="muted" style="margin:10px 0 0;font-size:.82rem">« Envoyer avec Gmail » ouvre Gmail avec ta demande prête, sujet « ${esc(ABO_SUJET)} » : il te reste à appuyer sur Envoyer. Tu peux aussi écrire directement à <b class="sel notranslate" translate="no">${esc(CONTACT_EMAIL)}</b> avec ce sujet.</p></section>`}
   ${has?"":`<section class="card"><h3>Comment ça marche</h3><ol class="abosteps">${payUrl()?`<li><span>Tu paies ${LIC_PRICE} avec le bouton PayPal.</span></li><li><span>Tu reçois par e-mail ton code personnel`:`<li><span>Tu envoies ta demande avec le formulaire ci-dessus.</span></li><li><span>Tu reçois par e-mail la façon de payer (${LIC_PRICE}), puis ton code personnel`} (il commence par <b class="notranslate" translate="no">CATX</b>).</span></li><li><span>Tu touches « J'ai un code : l'entrer », tu tapes ton code et c'est actif.</span></li></ol></section>`}`}
-function bindAbo(){const f=["#anom","#amail","#aelev","#apays","#amsg"];if(!$("#asend"))return;
+function bindAbo(){bindPay();const f=["#anom","#amail","#aelev","#apays","#amsg"];if(!$("#asend"))return;
   const g=()=>({nom:$("#anom").value.trim(),mail:$("#amail").value.trim(),elev:$("#aelev").value.trim(),pays:$("#apays").value.trim(),msg:$("#amsg").value.trim()});
   f.forEach(id=>$(id).addEventListener("input",()=>{UI.adraft=g();saveUI()}));
   const st=licState();const etat=st.kind==="trial"?`essai gratuit, ${st.left} j restants`:st.kind==="expired"?"abonnement expiré":st.kind==="locked"?"essai terminé":st.kind;
